@@ -1,0 +1,22 @@
+{
+  "name": "suno-song-kit-marketplace",
+  "owner": {
+    "name": "Christopher Rowe",
+    "email": "zombieradish@gmail.com"
+  },
+  "metadata": {
+    "description": "Songwriting tools for Suno v6 by Christopher Rowe.",
+    "version": "0.3.0"
+  },
+  "plugins": [
+    {
+      "name": "suno-song-kit",
+      "source": "./plugins/suno-song-kit",
+      "description": "A songwriting kit for Suno v6: notepad with Claude chat, style and Exclude builders, tag helper, Suggestor, lyric and feel checks, rhymes, and saved songs.",
+      "version": "0.3.0",
+      "author": { "name": "Christopher Rowe", "email": "zombieradish@gmail.com" },
+      "category": "productivity",
+      "keywords": ["suno", "songwriting", "lyrics", "music"]
+    }
+  ]
+}
