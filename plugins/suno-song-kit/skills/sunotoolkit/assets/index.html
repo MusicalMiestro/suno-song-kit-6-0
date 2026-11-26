@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="ssk-version" content="0.3.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suno Song Kit (For 6.0)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* night studio desk, lyric sheets are the paper on it, red pen for problems */
+:root{color-scheme:dark;
+  --night:#17111c;--desk:#211828;--desk2:#2a1f33;--edge:#3d2f48;
+  --ink:#f2ecf5;--muted:#ad9fba;--pen:#ff4d6a;--amber:#f4b740;--fine:#7fd1b9;
+  --paper:#efeaf3;--pink:#e9e2ef;--pink2:#d9cfe2;--pink3:#201827;--pink4:#6c5f78}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--night);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+[hidden]{display:none!important}
+footer.credit{padding:18px max(4vw,16px) 28px;border-top:1px solid var(--edge);color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 18px}
+
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;padding:20px max(4vw,16px) 14px}
+.brand h1{font-size:clamp(28px,3.4vw,40px);font-weight:800;line-height:1;letter-spacing:-.02em}
+.brand span{display:inline-block;margin-left:10px;font:700 14px "Atkinson Hyperlegible",sans-serif;color:var(--night);background:var(--amber);padding:3px 9px;border-radius:5px;vertical-align:6px}
+.songbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+.songbar select{min-width:230px;max-width:340px}
+#saveState{font-size:13px;color:var(--muted);flex-basis:100%;text-align:right}
+
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--night);border-bottom:1px solid var(--edge);display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px);scrollbar-width:thin}
+nav.tabs button{flex-shrink:0;background:none;border:0;border-bottom:3px solid transparent;padding:14px 12px 11px;white-space:nowrap;color:var(--muted);font-weight:700}
+nav.tabs button b{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:var(--desk2);color:var(--muted);font-size:12px;margin-right:6px}
+nav.tabs button.on{color:var(--ink);border-bottom-color:var(--pen)}
+nav.tabs button.on b{background:var(--pen);color:#fff}
+nav.tabs .gap{flex:0 0 18px}
+
+.tempo{display:flex;flex-wrap:wrap;gap:12px;padding:12px max(4vw,16px);background:var(--desk);border-bottom:1px solid var(--edge)}
+.tempo div{flex:1 1 130px}
+
+main{padding:22px max(4vw,16px) 60px}
+.lead{color:var(--muted);margin:0 0 18px;max-width:72ch}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.cols.wide{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+@media(max-width:860px){.cols,.cols.wide{grid-template-columns:minmax(0,1fr)}}
+
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+label.inline{display:flex;gap:8px;align-items:center;font-weight:400;margin-top:10px}
+label.inline input{width:auto;min-height:0}
+input,select,textarea{width:100%;background:var(--desk);border:1px solid var(--edge);border-radius:8px;padding:10px;min-height:44px}
+textarea{resize:vertical;line-height:1.6}
+.small{font-size:13px;color:var(--muted)}
+.note-bold{font-size:13px;font-weight:700;color:var(--muted);margin-top:6px}
+
+.btn{background:none;border:1px solid var(--edge);border-radius:8px;padding:9px 14px;min-height:44px;font-weight:700;color:var(--ink)}
+.btn:hover{border-color:var(--muted)}
+.btn.hot{background:var(--pen);border-color:var(--pen);color:#fff}
+.btn.gold{background:var(--amber);border-color:var(--amber);color:var(--night)}
+.btn.quiet{border-color:transparent;color:var(--muted)}
+.btn:disabled{opacity:.45;cursor:default}
+.row-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+
+.panel{background:var(--desk);border:1px solid var(--edge);border-radius:10px;padding:16px 18px}
+.panel+.panel{margin-top:16px}
+.panel h2{font-size:20px;margin-bottom:6px}
+.panel h3{font-size:16px;margin:14px 0 6px}
+.count{font-weight:700;font-variant-numeric:tabular-nums}
+.count.over{color:var(--pen)}
+.count.okay{color:var(--fine)}
+
+/* the paper */
+.paper{background:var(--paper);color:var(--pink3);border-radius:4px;padding:18px 20px;box-shadow:0 1px 0 #0006,0 12px 30px -18px #000}
+.paper textarea{background:transparent;border:0;border-radius:0;padding:4px 0;color:var(--pink3);background-image:repeating-linear-gradient(transparent 0 calc(1.6em - 1px),var(--pink2) calc(1.6em - 1px) 1.6em);background-attachment:local;line-height:1.6em;min-height:480px;font-size:16px}
+.paper textarea:focus-visible{outline:none}
+.paper .small{color:var(--pink4)}
+.heart label{color:var(--pink3);margin-top:10px}
+.heart input,.heart textarea{background:#fff;border-color:var(--pink2);color:var(--pink3)}
+.heart textarea{min-height:70px;background-image:none}
+.heart .small{margin:2px 0 0}
+.checklist label{font-weight:400;display:flex;gap:10px;align-items:flex-start;margin:6px 0}
+.checklist input{width:auto;min-height:0;margin-top:5px}
+.ebars{display:flex;align-items:flex-end;gap:6px;height:110px;padding:6px 0;border-bottom:1px solid var(--edge);overflow-x:auto}
+.ebars div{flex:1 0 44px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.ebars i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--pen)}
+.ebars span{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70px}
+.erow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) 120px;gap:10px;align-items:center;padding:4px 0}
+.erow input{min-height:0;padding:0}
+.erow small{color:var(--amber)}
+.vitem{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--edge);flex-wrap:wrap}
+.vitem small{color:var(--muted);display:block}
+.vitem .btn{min-height:36px;padding:5px 10px;font-size:14px}
+.take{padding:10px 12px;border-left:4px solid var(--edge);background:var(--desk2);border-radius:0 8px 8px 0;margin:8px 0;white-space:pre-wrap}
+.take.worked{border-left-color:var(--fine)}.take.close{border-left-color:var(--amber)}.take.missed{border-left-color:var(--pen)}
+.take small{display:block;color:var(--muted);margin-bottom:4px}
+.sheet-tabs{display:flex;gap:4px;margin-bottom:-1px}
+.sheet-tabs button{border:0;background:var(--desk2);color:var(--muted);border-radius:6px 6px 0 0;padding:8px 16px;font-weight:700}
+.sheet-tabs button.on{background:var(--paper);color:var(--pink3)}
+
+/* chat */
+.chat{display:flex;flex-direction:column;height:min(640px,78vh)}
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding-right:4px}
+.msg{max-width:92%;padding:10px 14px;border-radius:12px;white-space:pre-wrap;word-wrap:break-word}
+.msg.me{align-self:flex-end;background:var(--desk2);border:1px solid var(--edge)}
+.msg.ai{align-self:flex-start;background:var(--paper);color:var(--pink3)}
+.msg .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.msg .acts button{font-size:13px;border:1px solid var(--pink2);background:none;color:var(--pink3);border-radius:6px;padding:4px 9px;min-height:32px}
+.chat form{display:flex;gap:8px;margin-top:12px}
+.chat form textarea{min-height:52px;max-height:160px}
+.empty{color:var(--muted);font-size:14px}
+.empty button{display:block;margin:6px 0;text-align:left;background:none;border:1px dashed var(--edge);border-radius:8px;padding:8px 12px;color:var(--ink);width:100%}
+
+/* lyric checker sheet */
+.stats{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:12px}
+.stat b{display:block;font:800 28px/1.1 "Bricolage Grotesque",sans-serif;white-space:nowrap}
+.stat span{font-size:13px;color:var(--muted)}
+.sec{font-weight:700;margin:18px 0 4px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:"Bricolage Grotesque",sans-serif}
+.sec em{font:400 13px "Atkinson Hyperlegible",sans-serif;color:var(--pink4)}
+.lrow{display:grid;grid-template-columns:2.2em minmax(0,1fr) 2em;gap:10px;padding:6px 0;border-bottom:1px solid var(--pink2);align-items:baseline}
+.n{font-weight:700;text-align:right;color:#2d6a5c}
+.n.hot{color:#c8123a}
+.rh{font-weight:700;color:var(--pink4);text-align:center}
+.pen{display:block;color:#c8123a;font-size:14px}
+.cue{color:var(--pink4);font-style:italic}
+.clean{color:#2d6a5c;font-weight:700;margin-top:14px}
+.flag{padding:10px 12px;border-left:4px solid var(--amber);background:var(--desk2);border-radius:0 8px 8px 0;margin:8px 0}
+.flag.bad{border-left-color:var(--pen)}
+.flag.good{border-left-color:var(--fine)}
+
+/* planner */
+table{width:100%;border-collapse:collapse}
+td,th{padding:7px 6px;border-bottom:1px solid var(--edge);text-align:left}
+td.r,th.r{text-align:right;white-space:nowrap}
+td input{min-height:38px;padding:6px 8px}
+.x{background:none;border:0;color:var(--pen);font-size:22px;min-width:44px;min-height:44px}
+.big{font:800 clamp(52px,8vw,88px)/1 "Bricolage Grotesque",sans-serif}
+.gapline{font-size:19px;font-weight:700;margin:6px 0 16px}
+.strip{height:30px;background:var(--desk2);border-radius:6px;overflow:hidden;display:flex;margin:10px 0}
+.strip i{display:block;height:100%;border-right:2px solid var(--night)}
+
+/* band builder */
+.brow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) 44px;gap:8px;margin-top:8px;align-items:center}
+@media(max-width:620px){.brow{grid-template-columns:minmax(0,1fr) 44px}.brow input{grid-column:1/2}}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:0 12px}
+@media(max-width:620px){.g2,.g4{grid-template-columns:1fr}}
+details.fusion{margin-top:16px}
+details.fusion summary{cursor:pointer;font:700 18px "Bricolage Grotesque",sans-serif;padding:6px 0}
+
+/* exclude */
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 14px}
+.checks label{font-weight:400;display:flex;gap:10px;align-items:flex-start;margin:0;padding:8px 10px;border:1px solid var(--edge);border-radius:8px;cursor:pointer}
+.checks input{width:auto;min-height:0;margin-top:4px}
+.checks small{display:block;color:var(--muted)}
+
+/* tag helper */
+.tagcard{border:1px solid var(--edge);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.tagcard h3{font-size:17px;margin:0 0 2px}
+.tagcard .preview{font-size:14px;color:var(--amber);margin-top:8px;word-wrap:break-word}
+.tagcard .first{font-size:13px;color:var(--muted);font-style:italic}
+
+/* suggestor */
+.sgline{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--pink2);padding:6px 4px;color:var(--pink3);border-radius:0;font-size:16px}
+.sgline:hover{background:var(--pink)}
+.sgline.sel{background:#ffd6de;box-shadow:inset 4px 0 0 #c8123a}
+.sghead{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:14px 0 2px;padding:6px 4px;border-radius:4px;cursor:pointer;font:700 16px "Bricolage Grotesque",sans-serif;background:none;border:0;width:100%;text-align:left;color:var(--pink3)}
+.sghead.sel{background:#ffd6de}
+.sghead small{font:400 13px "Atkinson Hyperlegible",sans-serif;color:var(--pink4)}
+.sgtag{color:var(--pink4);font-style:italic;font-size:14px;padding:2px 4px}
+.target{font-weight:700;color:var(--amber);margin:4px 0 10px}
+.seg{display:inline-flex;border:1px solid var(--edge);border-radius:8px;overflow:hidden}
+.seg button{background:none;border:0;padding:9px 14px;min-height:42px;color:var(--muted);font-weight:700}
+.seg button.on{background:var(--desk2);color:var(--ink)}
+.sgout{white-space:pre-wrap;min-height:260px}
+.sgout .chg{color:#c8123a;font-weight:700}
+.why{margin-top:12px;font-size:14px;color:var(--pink4);border-top:1px solid var(--pink2);padding-top:10px}
+
+/* rhymes */
+.rgroup{margin:18px 0}
+.rgroup h2{font-size:18px;margin:0 0 6px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.rgroup h2 span{font:400 13px "Atkinson Hyperlegible",sans-serif;color:var(--muted)}
+.sylh{font:700 13px "Atkinson Hyperlegible",sans-serif;color:var(--muted);margin:10px 0 6px}
+.sylh span{font-weight:400}
+.words{display:flex;flex-wrap:wrap;gap:6px}
+.words button{padding:6px 11px;min-height:36px;border:1px solid var(--edge);background:var(--desk);border-radius:999px}
+.words button small{color:var(--muted);margin-left:4px}
+
+/* library */
+.lib-artist{margin-top:18px}
+.lib-artist h3{font-size:22px}
+.lib-album{margin:8px 0 0 4px;padding-left:14px;border-left:2px solid var(--edge)}
+.lib-album h4{font-size:15px;color:var(--muted);margin:8px 0 4px}
+.lib-song{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 10px;border-radius:8px;width:100%;background:none;border:1px solid transparent;text-align:left}
+.lib-song:hover{border-color:var(--edge)}
+.lib-song.on{background:var(--desk2);border-color:var(--pen)}
+.lib-song small{color:var(--muted)}
+
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><h1>Suno Song Kit<span>For 6.0</span></h1></div>
+  <div class="songbar">
+    <select id="pickSong" aria-label="Open a song"></select>
+    <button class="btn" id="newSong">New song</button>
+    <button class="btn hot" id="saveSong">Save</button>
+    <button class="btn gold" id="copyAll">Copy all for Suno</button>
+    <span id="saveState"></span>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Steps">
+  <button data-tab="write"><b>1</b>Write</button>
+  <button data-tab="plan"><b>2</b>Plan length</button>
+  <button data-tab="style"><b>3</b>Style</button>
+  <button data-tab="exclude"><b>4</b>Exclude</button>
+  <button data-tab="tags"><b>5</b>Tags</button>
+  <button data-tab="suggest"><b>6</b>Suggestor</button>
+  <button data-tab="check"><b>7</b>Check</button>
+  <button data-tab="history"><b>8</b>Versions and notes</button>
+  <span class="gap"></span>
+  <button data-tab="rhymes">Rhymes</button>
+  <button data-tab="library">My songs</button>
+</nav>
+
+<div class="tempo" id="tempo" hidden>
+  <div><label for="bpm">BPM</label><input id="bpm" type="number" min="30" max="300"></div>
+  <div><label for="beats">Beats per bar</label><input id="beats" type="number" min="1" max="15"></div>
+  <div><label for="unit">Beat is a</label><select id="unit"><option value="4">quarter note (4/4, 3/4, 5/4)</option><option value="8">eighth note (6/8, 7/8, 5/8)</option></select></div>
+  <div><label for="feel">Feel</label><select id="feel"><option value="1">normal</option><option value="0.5">half-time (trap, dubstep)</option><option value="2">double-time</option></select></div>
+  <div><label for="target">Target length</label><input id="target" placeholder="3:30"></div>
+</div>
+
+<main>
+
+<!-- 1 WRITE -->
+<section id="v-write">
+  <p class="lead">Your notepad and a songwriting chat in one place. Write on the sheet, keep loose ideas on the notes page, and ask Claude for help on the right. Everything saves with the song.</p>
+  <div class="cols">
+    <div>
+      <div class="sheet-tabs">
+        <button id="sheetLyr" class="on">Lyric sheet</button>
+        <button id="sheetHeart">Heart of the song</button>
+        <button id="sheetNotes">Notes</button>
+      </div>
+      <div class="paper">
+        <textarea id="lyr" spellcheck="true" aria-label="Lyric sheet" placeholder="[Verse 1]&#10;Start writing here..."></textarea>
+        <textarea id="notes" spellcheck="true" aria-label="Notes" placeholder="Ideas, titles, lines you might use, the story you want to tell..." hidden></textarea>
+        <div class="heart" id="heart" hidden>
+          <p class="small">Fill this in before you write. Claude reads it every time, and it's where the real feeling comes from.</p>
+          <label for="hPremise">This is the song for when...</label><input id="hPremise" data-h="premise" placeholder="...you finally stop explaining yourself to people who never listened">
+          <label for="hWear">What will people be saying about themselves when they post it?</label><input id="hWear" data-h="wear" placeholder="I'm done being nice about it">
+          <label for="hHook">Title or hook phrase (2-6 words)</label><input id="hHook" data-h="hook" placeholder="Dark Heart Goddess">
+          <label for="hClip">The 15 seconds people will clip</label><input id="hClip" data-h="clip" placeholder="the post-chorus chant">
+          <label for="hPlace">One place, person or time tied to the song</label><input id="hPlace" data-h="place" placeholder="the bathroom at her sister's wedding">
+          <label for="hDetails">What you see, hear, smell, touch there</label><textarea id="hDetails" data-h="details" placeholder="Write for 6 minutes without fixing anything. Cracked phone screen, lemon cleaner smell, mascara on the sink..."></textarea>
+          <p class="small">Real things you can picture go in the verses. The feeling goes in the chorus.</p>
+          <label for="hDialect">Accent, dialect or slang (leave blank for plain everyday words)</label><input id="hDialect" data-h="dialect" placeholder="light Appalachian, dropped g's, words like holler and reckon">
+          <label for="hJobs">Each section's job (one line each)</label><textarea id="hJobs" data-h="jobs" placeholder="V1 = how it broke&#10;Pre = years of faking it&#10;Chorus = the answer&#10;V2 = what they called her&#10;Bridge = she won't heal"></textarea>
+        </div>
+        <p class="small" id="writeCount"></p>
+      </div>
+    </div>
+    <div class="panel chat">
+      <h2>Ask Claude</h2>
+      <p class="small">Claude can see this song's sheet, notes, style box and the artist profile. It won't change your words unless you ask it to.</p>
+      <p class="small" id="writingAs"></p>
+      <div class="msgs" id="msgs"></div>
+      <form id="chatForm">
+        <textarea id="chatIn" placeholder="Ask for a hook idea, a rhyme, a better second line..." aria-label="Message to Claude"></textarea>
+        <button class="btn hot" id="chatSend">Send</button>
+      </form>
+      <div class="row-btns" style="margin-top:6px">
+        <button class="btn quiet" id="chatClear">Clear chat</button>
+      </div>
+      <p class="note-bold">Each message uses your normal Claude usage, the same as sending a message in a chat.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2 PLAN -->
+<section id="v-plan" hidden>
+  <p class="lead">See how long the song runs before you generate. Pick a genre layout or send the sections from your lyric check, then change bars until it fits.</p>
+  <div class="cols wide">
+    <div class="panel">
+      <table>
+        <thead><tr><th>Section</th><th class="r">Bars</th><th class="r">Time</th><th class="r">Starts</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="row-btns"><button class="btn" id="add">Add section</button><button class="btn" id="fromLyrics">Use the sections in my lyrics</button></div>
+      <label for="genre">Start from a genre layout</label>
+      <select id="genre"></select>
+      <label class="inline"><input type="checkbox" id="setbpm" checked> Also set the usual BPM, meter and feel</label>
+    </div>
+    <div>
+      <p class="small" id="barinfo"></p>
+      <div class="big" id="total">0:00</div>
+      <div class="gapline" id="gap"></div>
+      <div class="strip" id="strip"></div>
+      <p class="small">BPM is a hint to Suno, so real songs land a little off. Use this to plan how many sections fit your Duration setting. For 7/8, set beats to 7 and pick eighth note.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3 STYLE -->
+<section id="v-style" hidden>
+  <p class="lead">Write the style as plain sentences in this order: genre, voice, beat, players, arc, mix, mood. No labels and no artist names. Keep it under 900 characters.</p>
+  <div class="cols">
+    <div>
+      <div class="panel">
+        <h2>Style box</h2>
+        <textarea id="styleBox" style="min-height:220px" aria-label="Style box" placeholder="Dark industrial pop over hard techno, 140 BPM in G minor..."></textarea>
+        <p><span class="count" id="styleCount">0</span> <span class="small">of 900 characters</span></p>
+        <div class="row-btns"><button class="btn" id="copyStyle">Copy style</button><button class="btn" id="goCheck">Check it against my tags</button></div>
+      </div>
+      <details class="fusion panel" id="fusionBox">
+        <summary>Build a style with the Fusion maker</summary>
+        <p class="small">Mix two genres, build the band, and it writes the sentences for you.</p>
+        <div class="g2">
+          <div><label for="gA">Lead genre (owns the beat and mix)</label><select id="gA"></select></div>
+          <div><label for="gB">Second genre (adds color)</label><select id="gB"></select></div>
+        </div>
+        <h3>Build a band</h3>
+        <p class="small">Pick an instrument, then say what it does and when. A specific job works better.</p>
+        <div id="band"></div>
+        <div class="row-btns"><button class="btn" id="addinst">Add instrument</button></div>
+        <h3>The rest</h3>
+        <label for="fVoice">Voice</label>
+        <input id="fVoice">
+        <label class="inline"><input type="checkbox" id="fInst"> Instrumental (no voice sentence)</label>
+        <div class="g4">
+          <div><label for="fBpm">BPM</label><input id="fBpm" type="number" min="30" max="300"></div>
+          <div><label for="fKey">Key</label><select id="fKey"></select></div>
+          <div style="grid-column:span 2"><label for="fFeel">Feel</label><input id="fFeel"></div>
+        </div>
+        <label for="fArc">Arc, start to finish</label><input id="fArc">
+        <label for="fMix">Mix</label><input id="fMix">
+        <label for="fMood">Mood</label><input id="fMood">
+        <h3>What it wrote <span class="count" id="fCount">0</span> <span class="small">of 900</span></h3>
+        <div class="paper"><div id="fOut" style="white-space:pre-wrap"></div></div>
+        <div class="row-btns"><button class="btn hot" id="fUse">Use as my style box</button><button class="btn" id="fEx">Add its Exclude list</button></div>
+        <div id="fTags" class="small" style="margin-top:10px"></div>
+      </details>
+    </div>
+    <div class="panel">
+      <h2>Suno settings</h2>
+      <label for="preset">Start from a preset</label>
+      <select id="preset">
+        <option value="">Pick one...</option>
+        <option value="precision">Precision (most songs)</option>
+        <option value="explore">Exploration (happy accidents)</option>
+        <option value="long">Long song, cover, or consistency matters</option>
+        <option value="loop">Loop or background track</option>
+        <option value="free">Free plan sketch</option>
+      </select>
+      <div class="g2">
+        <div><label for="sModel">Model</label><select id="sModel"><option>v6</option><option>v6-wild</option><option>v6-mini</option></select></div>
+        <div><label for="sVariety">Variety</label><select id="sVariety"><option>0</option><option>low</option><option>moderate</option><option>high</option></select></div>
+        <div><label for="sInf">Style Influence</label><select id="sInf"><option>Strong</option><option>Middle</option><option>Loose</option></select></div>
+        <div><label for="sWeird">Weirdness</label><input id="sWeird" placeholder="50%"></div>
+        <div><label for="sMax">Max Mode</label><select id="sMax"><option>Off</option><option>On</option><option>not available</option></select></div>
+        <div><label for="sDur">Duration</label><input id="sDur" placeholder="Auto, or 3:15"></div>
+        <div><label for="sGender">Vocal Gender</label><select id="sGender"><option>Auto</option><option>Female</option><option>Male</option></select></div>
+        <div><label class="inline" style="margin-top:42px"><input type="checkbox" id="sInst"> Instrumental</label></div>
+      </div>
+      <div id="setHints"></div>
+      <p class="small">Variety 0 keeps your style text exactly as written. Max Mode costs more credits.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 EXCLUDE -->
+<section id="v-exclude" hidden>
+  <p class="lead">Tick what keeps sneaking into your songs. It goes into the Exclude box as plain items, with no "no" in front.</p>
+  <div class="cols wide">
+    <div class="checks" id="exChecks"></div>
+    <div class="panel">
+      <h2>Exclude box</h2>
+      <textarea id="exBox" style="min-height:160px" aria-label="Exclude box"></textarea>
+      <p><span class="count" id="exCount">0</span> <span class="small">of about 1,000 characters</span></p>
+      <label for="exAdd">Add your own</label>
+      <div style="display:flex;gap:8px"><input id="exAdd" placeholder="saxophone, crowd noise"><button class="btn" id="exAddBtn">Add</button></div>
+      <div class="row-btns"><button class="btn" id="copyEx">Copy Exclude</button><button class="btn quiet" id="exClear">Clear</button></div>
+      <div id="exWarn"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 TAGS -->
+<section id="v-tags" hidden>
+  <p class="lead">Pick how each section should sound. This only rewrites the [section] lines. Your words stay exactly as written.</p>
+  <div class="panel" style="margin-bottom:16px">
+    <h2>Energy map</h2>
+    <p class="small">Set how big each section feels, from 1 (near silent) to 5 (everything at once). Contrast is the most important move in a song: loud needs quiet.</p>
+    <div class="ebars" id="ebars"></div>
+    <div id="erows"></div>
+    <div id="ewarn"></div>
+    <div class="row-btns"><button class="btn" id="eApply">Put these energy levels into the tag picks below</button></div>
+  </div>
+  <div id="tagCards"></div>
+  <div class="row-btns"><button class="btn hot" id="tagApply">Add these tags to my lyrics</button><button class="btn quiet" id="tagUndo" hidden>Undo</button><span class="small" id="tagMsg"></span></div>
+  <datalist id="instList"></datalist>
+</section>
+
+<!-- 6 SUGGESTOR -->
+<section id="v-suggest" hidden>
+  <p class="lead">Get a fresh take when you're stuck. Pick the whole song, one section, or zoom in and pick lines. Nothing changes until you click "Use this suggestion."</p>
+  <div class="row-btns" style="margin:0 0 14px">
+    <div class="seg" role="group" aria-label="What to suggest for">
+      <button data-scope="song" class="on">Whole song</button>
+      <button data-scope="section">One section</button>
+      <button data-scope="lines">Pick lines</button>
+    </div>
+    <button class="btn quiet" id="zoomOut" hidden>Back to the whole song</button>
+  </div>
+  <div class="cols">
+    <div>
+      <h2 style="font-size:18px;margin-bottom:8px">Current lyrics and tags</h2>
+      <div class="paper" id="sgLeft"></div>
+    </div>
+    <div>
+      <h2 style="font-size:18px;margin-bottom:8px">Suggested lyrics and tag changes</h2>
+      <div class="target" id="sgTarget"></div>
+      <label for="sgPass" style="margin-top:0">What kind of help</label>
+      <select id="sgPass">
+        <option value="">A fresh idea (anything goes)</option>
+        <option value="story">Story pass: every section does its job and moves forward</option>
+        <option value="image">Image pass: real details and fresh comparisons</option>
+        <option value="words">Word pass: cliches, AI words, filler, plain talk</option>
+        <option value="sound">Sound pass: stresses, syllables, line lengths</option>
+        <option value="rhyme">Rhyme pass (do this last): fresher rhymes, meaning stays</option>
+      </select>
+      <p class="small">Revising? Go in this order: story, images, words, sound, rhyme. Each pass only fixes its one thing.</p>
+      <label for="sgHint">What you're looking for (optional)</label>
+      <textarea id="sgHint" style="min-height:70px" placeholder="Leave it blank and Claude makes the call. Or: angrier, more internal rhyme, a twist at the end..."></textarea>
+      <p class="note-bold">Each suggestion uses your normal Claude usage, the same as sending a message in a chat.</p>
+      <div class="row-btns">
+        <button class="btn hot" id="sgGo">Suggest</button>
+        <button class="btn" id="sgRefresh" disabled>Refresh suggestion</button>
+      </div>
+      <div class="paper" style="margin-top:14px">
+        <div class="sgout" id="sgOut"><span class="small">Your suggestion shows up here.</span></div>
+        <div class="why" id="sgWhy" hidden></div>
+      </div>
+      <div class="row-btns">
+        <button class="btn gold" id="sgUse" disabled>Use this suggestion</button>
+        <button class="btn" id="sgCopy" disabled>Copy</button>
+        <button class="btn quiet" id="sgUndo" hidden>Undo</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 CHECK -->
+<section id="v-check" hidden>
+  <p class="lead">Checks your style, tags and Exclude list against each other for things that make Suno go weird. Then every line gets a syllable count and a red-pen note when Suno is likely to rush it or sing something it shouldn't.</p>
+  <div class="panel"><h2>Style, tags and Exclude</h2><div id="scheck"></div></div>
+  <div class="panel"><h2>Feel check</h2><p class="small">Meaning, flow and feeling, using pro songwriting rules. Rhyme comes last.</p><div id="fcheck"></div>
+    <h3>Things only you can judge</h3>
+    <div class="checklist" id="humanChecks"></div>
+  </div>
+  <div class="cols wide" style="margin-top:20px">
+    <div>
+      <div class="stats" id="stats"></div>
+      <div class="panel small" id="targets"></div>
+    </div>
+    <div class="paper"><div id="sheet"></div></div>
+  </div>
+</section>
+
+<!-- 8 HISTORY -->
+<section id="v-history" hidden>
+  <p class="lead">Save versions before big changes, and keep notes on what Suno did with each run. The kit also saves a version by itself before the Suggestor, the tag helper or a restore changes your lyrics.</p>
+  <div class="cols">
+    <div class="panel">
+      <h2>Versions</h2>
+      <div style="display:flex;gap:8px"><input id="vLabel" placeholder="Name it, like: before the bridge rewrite" aria-label="Version name"><button class="btn hot" id="vSave">Save a version</button></div>
+      <div id="vList"></div>
+    </div>
+    <div>
+      <div class="paper" id="vView"><p class="small">Click View on a version to see it here. Red shows what's different from your lyrics now.</p></div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:20px">
+    <h2>Suno run notes</h2>
+    <div class="g2">
+      <div><label for="tWhat">What happened in Suno</label><textarea id="tWhat" style="min-height:80px" placeholder="Man's voice took the chorus. Verse 2 got rushed. Loved the bridge."></textarea></div>
+      <div><label for="tNext">What you'll change</label><textarea id="tNext" style="min-height:80px" placeholder="Add male vocals to Exclude. Cut a line from verse 2."></textarea></div>
+    </div>
+    <div class="row-btns">
+      <select id="tHow" style="width:auto" aria-label="How did it go"><option value="worked">It worked</option><option value="close" selected>Close</option><option value="missed">It missed</option></select>
+      <button class="btn hot" id="tAdd">Add note</button>
+    </div>
+    <div id="tList"></div>
+  </div>
+</section>
+
+<!-- RHYMES -->
+<section id="v-rhymes" hidden>
+  <div style="max-width:420px">
+    <label for="rword" style="margin-top:0">Type a word</label>
+    <input id="rword" value="heart" autocomplete="off" spellcheck="false">
+    <p class="small" id="rinfo"></p>
+  </div>
+  <div id="rout"></div>
+  <div class="panel" style="margin-top:20px;max-width:720px">
+    <h2>My words</h2>
+    <p class="small">Slang, names and made-up words aren't in the dictionary. Add one with a word it sounds like, and the rhyme finder and syllable counts will know it. Saved to your account, for every song.</p>
+    <div class="g4" style="align-items:end">
+      <div><label for="mwWord">New word</label><input id="mwWord" placeholder="rizz" autocomplete="off"></div>
+      <div style="grid-column:span 2"><label for="mwLike">Sounds like</label><input id="mwLike" placeholder="fizz" autocomplete="off"></div>
+      <div><button class="btn hot" id="mwAdd" style="width:100%">Add word</button></div>
+    </div>
+    <p class="small" id="mwMsg"></p>
+    <div class="words" id="mwList"></div>
+  </div>
+  <p class="small">Rhymes go by sound, from the free CMU Pronouncing Dictionary (about 49,000 common words). Click any word to see its rhymes. Near rhymes share the vowel but not the ending, which often keeps a lyric from sounding corny.</p>
+</section>
+
+<!-- LIBRARY -->
+<section id="v-library" hidden>
+  <p class="lead">Every song lives under an artist and an album, so different bands and records stay apart. Change the artist or album here to move the song.</p>
+  <div class="cols">
+    <div class="panel">
+      <h2>This song</h2>
+      <label for="lArtist">Artist or band</label><input id="lArtist" list="artistList">
+      <label for="lAlbum">Album or project</label><input id="lAlbum" list="albumList">
+      <label for="lTitle">Song title</label><input id="lTitle">
+      <datalist id="artistList"></datalist><datalist id="albumList"></datalist>
+      <div class="row-btns">
+        <button class="btn hot" id="lSave">Save</button>
+        <button class="btn" id="lDup">Make a copy</button>
+        <button class="btn quiet" id="lDel">Delete this song</button>
+      </div>
+      <p class="small" id="storeNote"></p>
+    </div>
+    <div class="panel" id="profilePanel">
+      <h2 id="pTitle">Artist profile</h2>
+      <p class="small">Who this artist is. The chat and the Suggestor read it on every song by this artist, so the whole album sounds like one person.</p>
+      <label for="pVoice">How they sing and talk</label><textarea id="pVoice" data-p="voice" style="min-height:70px"></textarea>
+      <label for="pThemes">What they write about</label><textarea id="pThemes" data-p="themes" style="min-height:70px"></textarea>
+      <label for="pImages">Images and words they keep coming back to</label><textarea id="pImages" data-p="images" style="min-height:60px"></textarea>
+      <label for="pNever">Words, topics or sounds they'd never use</label><textarea id="pNever" data-p="never" style="min-height:60px"></textarea>
+      <label for="pSig">Their signature move</label><input id="pSig" data-p="signature">
+      <label for="pForm">Rhyme and form habits</label><input id="pForm" data-p="form">
+      <div class="row-btns"><button class="btn hot" id="pSave">Save profile</button><span class="small" id="pMsg"></span></div>
+    </div>
+    <div class="panel">
+      <h2>All songs</h2>
+      <input id="lFind" placeholder="Find a song" aria-label="Find a song">
+      <div id="libTree"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="credit"><span>Suno Song Kit (For 6.0), version 0.3.0</span><span>Created by Christopher Rowe, zombieradish@gmail.com</span></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmt(sec){ sec = Math.round(sec); return Math.floor(sec/60) + ':' + String(sec%60).padStart(2,'0'); }
+function parseT(v){ const m = String(v).match(/^(\d+):(\d{1,2})$/); return m ? (+m[1])*60 + (+m[2]) : (parseFloat(v)||0)*60; }
+function copyText(txt, btn){
+  const old = btn.textContent;
+  const done = () => { btn.textContent = 'Copied'; setTimeout(() => btn.textContent = old, 1400); };
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
+  else fallbackCopy(txt, done);
+}
+function fallbackCopy(txt, done){
+  const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select();
+  try{ document.execCommand('copy'); done(); }catch(e){}
+  t.remove();
+}
+
+const sample = `[Intro: soft acoustic guitar, room sound]
+
+[Verse 1: sung low and close, acoustic guitar only]
+Your keys are still on the kitchen tray
+Right where you dropped them in June
+I water the plant you said would die
+It's doing better than I do
+
+[Pre-Chorus: building, light drums come in]
+Everybody says it gets easier
+Nobody says when
+
+[Chorus: full band, open and lifting]
+I leave the porch light on
+Not 'cause you're coming home
+Just so the street can't tell
+I'm in here alone
+I leave the porch light on
+
+[Outro: guitar alone, fading]
+[End]`;
+
+/* ---------- songs and saving ---------- */
+let songs = {};
+let cur = null;
+let dirty = false;
+let db = null, uid = null;
+
+function newId(){ return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function blankSong(){
+  return {id:newId(), artist:'', album:'', title:'Untitled song', lyrics:'', notes:'', style:'', exclude:'',
+    bpm:120, beats:4, unit:4, feel:1, target:'3:30', plan:null, chat:[], heart:{}, checks:{}, versions:[], takes:[], energy:{},
+    set:{model:'v6', variety:'0', inf:'Strong', weird:'50%', max:'Off', dur:'Auto', gender:'Auto', inst:false},
+    saved:0, edited:Date.now()};
+}
+
+function saveLocal(){ try{ localStorage.setItem('ssk-songs', JSON.stringify(songs)); localStorage.setItem('ssk-open', cur ? cur.id : ''); }catch(e){} }
+let localTimer = null;
+function changed(){
+  if(!cur) return;
+  cur.edited = Date.now();
+  dirty = true;
+  $('saveState').textContent = 'Unsaved changes';
+  clearTimeout(localTimer);
+  localTimer = setTimeout(saveLocal, 600);
+}
+
+async function saveSong(){
+  if(!cur) return;
+  cur.saved = Date.now();
+  songs[cur.id] = cur;
+  saveLocal();
+  dirty = false;
+  if(db && uid){
+    $('saveState').textContent = 'Saving...';
+    try{
+      await db.collection('data/users/' + uid).doc(cur.id).set(JSON.parse(JSON.stringify(cur)));
+      $('saveState').textContent = 'Saved to your Claude account';
+    }catch(e){
+      $('saveState').textContent = e && e.code === 'quota_exceeded' ? 'Your saved space is full. Delete a song to make room.' : "Couldn't reach your account. Saved in this browser for now.";
+    }
+  } else {
+    $('saveState').textContent = 'Saved in this browser';
+  }
+  fillPicker(); drawLibrary();
+}
+
+function songLabel(s){ return (s.title || 'Untitled song'); }
+function sortedSongs(){
+  return Object.values(songs).sort((a,b) =>
+    (a.artist||'~').localeCompare(b.artist||'~') || (a.album||'~').localeCompare(b.album||'~') || songLabel(a).localeCompare(songLabel(b)));
+}
+function fillPicker(){
+  let html = '', group = null;
+  sortedSongs().forEach(s => {
+    const g = (s.artist || 'No artist') + ' / ' + (s.album || 'No album');
+    if(g !== group){ if(group !== null) html += '</optgroup>'; html += `<optgroup label="${esc(g)}">`; group = g; }
+    html += `<option value="${esc(s.id)}">${esc(songLabel(s))}</option>`;
+  });
+  $('pickSong').innerHTML = html + (group !== null ? '</optgroup>' : '');
+  if(cur) $('pickSong').value = cur.id;
+  $('artistList').innerHTML = [...new Set(Object.values(songs).map(s => s.artist).filter(Boolean))].map(a => `<option value="${esc(a)}">`).join('');
+  $('albumList').innerHTML = [...new Set(Object.values(songs).filter(s => !cur || s.artist === cur.artist).map(s => s.album).filter(Boolean))].map(a => `<option value="${esc(a)}">`).join('');
+}
+
+function openSong(id){
+  if(!songs[id]) return;
+  cur = songs[id];
+  if(!cur.set) cur.set = blankSong().set;
+  if(!cur.chat) cur.chat = [];
+  if(!cur.heart) cur.heart = {};
+  if(!cur.checks) cur.checks = {};
+  if(!cur.versions) cur.versions = [];
+  if(!cur.takes) cur.takes = [];
+  if(!cur.energy) cur.energy = {};
+  ['lyrics','notes','style','exclude'].forEach(k => { if(cur[k] == null) cur[k] = ''; });
+  dirty = false;
+  $('saveState').textContent = cur.saved ? 'Opened' : 'Not saved yet';
+  loadIntoPage();
+  saveLocal();
+}
+
+function loadIntoPage(){
+  $('lyr').value = cur.lyrics; $('notes').value = cur.notes;
+  $('styleBox').value = cur.style; $('exBox').value = cur.exclude;
+  $('bpm').value = cur.bpm; $('beats').value = cur.beats; $('unit').value = cur.unit; $('feel').value = cur.feel; $('target').value = cur.target;
+  document.querySelectorAll('[data-h]').forEach(el => el.value = cur.heart[el.dataset.h] || '');
+  $('lArtist').value = cur.artist; $('lAlbum').value = cur.album; $('lTitle').value = cur.title;
+  const s = cur.set;
+  $('sModel').value = s.model; $('sVariety').value = s.variety; $('sInf').value = s.inf; $('sWeird').value = s.weird;
+  $('sMax').value = s.max; $('sDur').value = s.dur; $('sGender').value = s.gender; $('sInst').checked = !!s.inst;
+  secs = cur.plan ? cur.plan.map(p => ({...p})) : genres[0].parts.map(p => ({...p}));
+  sgSel = {sec:-1, lines:new Set()}; sgScope = 'song'; sgHistory = []; sgLast = null; sgUndo = null;
+  fillPicker(); refreshAll();
+}
+
+function refreshAll(){
+  writeCount(); styleCount(); exUI(); drawChat(); plan(); check(); setHints(); writingAs();
+  if(!$('v-history').hidden) drawHistory();
+  if(!$('v-tags').hidden) tagCards();
+  if(!$('v-suggest').hidden) drawSuggest();
+  if(!$('v-check').hidden){ styleCheck(); feelCheck(); }
+  if(!$('v-library').hidden){ drawLibrary(); drawProfile(); }
+}
+
+// load what's in this browser first, then the account copy
+try{ songs = JSON.parse(localStorage.getItem('ssk-songs') || '{}') || {}; }catch(e){ songs = {}; }
+if(!Object.keys(songs).length){
+  const s = blankSong();
+  s.artist = 'My Artist'; s.album = 'First Album'; s.title = 'Porch Light (sample)';
+  let old = null; try{ old = localStorage.getItem('lyr-draft-2'); }catch(e){}
+  s.lyrics = sample; s.bpm = 92; s.target = '2:30';
+  songs[s.id] = s;
+}
+
+async function connectAccount(){
+  if(!window.claude || !claude.use){ $('storeNote').textContent = 'Saving in this browser only.'; return; }
+  try{
+    const user = await claude.use('user');
+    db = await claude.use('db');
+    uid = user ? await user.id() : null;
+    if(!db || !uid){ db = null; $('storeNote').textContent = 'Saving in this browser only. Sign in to Claude to keep songs on every device.'; return; }
+    const timer = setTimeout(() => { $('storeNote').textContent = "Can't reach your saved songs yet. Your work is still kept in this browser."; }, 10000);
+    const snap = await db.collection('data/users/' + uid).get();
+    clearTimeout(timer);
+    let added = false;
+    snap.docs.forEach(d => {
+      const s = d.data();
+      if(!s || !s.id) return;
+      const mine = songs[s.id];
+      if(!mine || (s.saved || 0) > (mine.saved || 0) && (mine.edited || 0) <= (mine.saved || 0)){
+        songs[s.id] = JSON.parse(JSON.stringify(s)); added = true;
+      }
+    });
+    $('storeNote').textContent = 'Songs save to your Claude account, so they show up on any device you use.';
+    loadProfiles(); loadMyWords();
+    if(added){
+      if(cur && songs[cur.id] !== cur && !dirty) openSong(cur.id);
+      else { fillPicker(); drawLibrary(); }
+    }
+  }catch(e){
+    db = null;
+    $('storeNote').textContent = 'Saving in this browser only.';
+  }
+}
+
+$('pickSong').addEventListener('change', () => { if(dirty) saveLocal(); openSong($('pickSong').value); });
+$('newSong').addEventListener('click', () => {
+  const s = blankSong();
+  if(cur){ s.artist = cur.artist; s.album = cur.album; }
+  songs[s.id] = s; openSong(s.id); show('library'); $('lTitle').focus(); $('lTitle').select();
+});
+$('saveSong').addEventListener('click', saveSong);
+$('lSave').addEventListener('click', saveSong);
+$('lDup').addEventListener('click', () => {
+  const s = JSON.parse(JSON.stringify(cur));
+  s.id = newId(); s.title = (cur.title || 'Untitled song') + ' (copy)'; s.saved = 0; s.chat = [];
+  songs[s.id] = s; openSong(s.id); changed();
+});
+let delArmed = false;
+$('lDel').addEventListener('click', async () => {
+  if(!delArmed){ delArmed = true; $('lDel').textContent = 'Click again to delete'; setTimeout(() => { delArmed = false; $('lDel').textContent = 'Delete this song'; }, 4000); return; }
+  delArmed = false; $('lDel').textContent = 'Delete this song';
+  const id = cur.id;
+  delete songs[id];
+  if(db && uid){ try{ await db.collection('data/users/' + uid).doc(id).delete(); }catch(e){} }
+  if(!Object.keys(songs).length){ const s = blankSong(); songs[s.id] = s; }
+  openSong(sortedSongs()[0].id);
+  $('saveState').textContent = 'Song deleted';
+});
+[['lArtist','artist'],['lAlbum','album'],['lTitle','title']].forEach(([id,k]) => {
+  $(id).addEventListener('input', () => { cur[k] = $(id).value; changed(); });
+  $(id).addEventListener('change', () => { fillPicker(); drawLibrary(); });
+});
+$('lFind').addEventListener('input', drawLibrary);
+
+function drawLibrary(){
+  const q = $('lFind').value.trim().toLowerCase();
+  const tree = {};
+  sortedSongs().forEach(s => {
+    if(q && !(s.title + ' ' + s.artist + ' ' + s.album).toLowerCase().includes(q)) return;
+    const a = s.artist || 'No artist', b = s.album || 'No album';
+    (tree[a] = tree[a] || {});
+    (tree[a][b] = tree[a][b] || []).push(s);
+  });
+  let html = '';
+  for(const a in tree){
+    html += `<div class="lib-artist"><h3>${esc(a)}</h3>`;
+    for(const b in tree[a]){
+      html += `<div class="lib-album"><h4>${esc(b)}</h4>`;
+      tree[a][b].forEach(s => {
+        const when = s.saved ? 'saved ' + new Date(s.saved).toLocaleDateString() : 'not saved yet';
+        html += `<button class="lib-song${cur && s.id === cur.id ? ' on' : ''}" data-open="${esc(s.id)}"><span>${esc(songLabel(s))}</span><small>${when}</small></button>`;
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+  }
+  $('libTree').innerHTML = html || '<p class="small">No songs match.</p>';
+}
+$('libTree').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if(b){ openSong(b.dataset.open); show('write'); } });
+
+/* ---------- tabs ---------- */
+const tabNames = ['write','plan','style','exclude','tags','suggest','check','history','rhymes','library'];
+function show(t){
+  if(!tabNames.includes(t)) t = 'write';
+  tabNames.forEach(v => {
+    $('v-' + v).hidden = v !== t;
+    document.querySelector(`nav [data-tab="${v}"]`).classList.toggle('on', v === t);
+  });
+  $('tempo').hidden = !(t === 'plan' || t === 'check');
+  if(t === 'check'){ check(); styleCheck(); feelCheck(); }
+  if(t === 'tags') tagCards();
+  if(t === 'suggest') drawSuggest();
+  if(t === 'library'){ drawLibrary(); drawProfile(); }
+  if(t === 'history') drawHistory();
+  if(t === 'rhymes') findRhymes();
+  if(t === 'plan') plan();
+  history.replaceState(null, '', '#' + t);
+}
+document.querySelector('nav.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if(b) show(b.dataset.tab); });
+
+/* ---------- write: notepad ---------- */
+$('lyr').addEventListener('input', () => { cur.lyrics = $('lyr').value; writeCount(); changed(); });
+$('notes').addEventListener('input', () => { cur.notes = $('notes').value; writeCount(); changed(); });
+function sheet(which){
+  $('lyr').hidden = which !== 'lyr'; $('notes').hidden = which !== 'notes'; $('heart').hidden = which !== 'heart';
+  $('sheetLyr').classList.toggle('on', which === 'lyr'); $('sheetNotes').classList.toggle('on', which === 'notes'); $('sheetHeart').classList.toggle('on', which === 'heart');
+  writeCount();
+}
+$('sheetHeart').addEventListener('click', () => sheet('heart'));
+document.querySelectorAll('[data-h]').forEach(el => el.addEventListener('input', () => { cur.heart[el.dataset.h] = el.value; changed(); }));
+$('sheetLyr').addEventListener('click', () => sheet('lyr'));
+$('sheetNotes').addEventListener('click', () => sheet('notes'));
+function writeCount(){
+  if(!$('lyr').hidden){
+    const n = cur.lyrics.length;
+    $('writeCount').innerHTML = `${n.toLocaleString()} of 5,000 characters` + (n > 5000 ? ' <b style="color:#c8123a">Too long for Suno\'s lyric box.</b>' : '');
+  } else $('writeCount').textContent = $('heart').hidden ? 'Notes stay here. They never go to Suno.' : 'This never goes to Suno. It just guides the writing.';
+}
+
+/* ---------- write: chat ---------- */
+let chatBusy = false;
+function drawChat(){
+  const box = $('msgs');
+  if(!cur.chat.length){
+    box.innerHTML = '<div class="empty"><p>Try one of these, or ask anything.</p>' +
+      ['Ask me questions to fill in the Heart of the song', 'Walk me through the 6-minute details exercise', 'Give me 5 title ideas that could be the hook', 'Help me finish my verse without changing what I already wrote', 'Which of my lines feel weakest, and why?']
+        .map(t => `<button data-try="${esc(t)}">${esc(t)}</button>`).join('') + '</div>';
+    return;
+  }
+  box.innerHTML = cur.chat.map((m,i) => `<div class="msg ${m.role === 'user' ? 'me' : 'ai'}">${esc(m.content)}` +
+    (m.role === 'assistant' && !m.wait ? `<div class="acts"><button data-note="${i}">Add to notes</button><button data-sheet="${i}">Add to lyric sheet</button><button data-copy="${i}">Copy</button></div>` : '') + '</div>').join('');
+  box.scrollTop = box.scrollHeight;
+}
+$('msgs').addEventListener('click', e => {
+  const t = e.target;
+  if(t.dataset.try){ $('chatIn').value = t.dataset.try; $('chatIn').focus(); return; }
+  if(t.dataset.copy) copyText(cur.chat[+t.dataset.copy].content, t);
+  if(t.dataset.note){ cur.notes = (cur.notes ? cur.notes.replace(/\s*$/,'') + '\n\n' : '') + cur.chat[+t.dataset.note].content; $('notes').value = cur.notes; changed(); t.textContent = 'Added to notes'; }
+  if(t.dataset.sheet){ cur.lyrics = (cur.lyrics ? cur.lyrics.replace(/\s*$/,'') + '\n\n' : '') + cur.chat[+t.dataset.sheet].content; $('lyr').value = cur.lyrics; changed(); writeCount(); t.textContent = 'Added to the sheet'; }
+});
+
+function heartText(){
+  const h = cur.heart || {};
+  const rows = [['This is the song for when', h.premise], ['What people will say about themselves', h.wear], ['Title / hook phrase', h.hook], ['The 15 seconds to clip', h.clip], ['Place, person or time', h.place], ['Real details (see, hear, smell, touch)', h.details], ['Section jobs', h.jobs], ['Accent, dialect or slang', h.dialect || 'none: plain everyday language']];
+  const filled = rows.filter(r => r[1] && r[1].trim());
+  return filled.length ? filled.map(r => r[0] + ': ' + r[1].trim()).join('\n') : '(not filled in yet. If you need it to write well, ask the writer about it.)';
+}
+function songContext(){
+  return `SONG: "${cur.title}" by ${cur.artist || 'unknown artist'}${cur.album ? ', album ' + cur.album : ''}\n\nSTYLE BOX:\n${cur.style || '(empty)'}\n\nEXCLUDE:\n${cur.exclude || '(empty)'}\n\nLYRIC SHEET:\n${cur.lyrics || '(empty)'}\n\nWRITER'S NOTES:\n${cur.notes || '(empty)'}\n\nHEART OF THE SONG:\n${heartText()}\n\nARTIST PROFILE (write so it sounds like this artist):\n${profileText()}`;
+}
+const houseRules = `House rules for Suno v6:
+- Directions and meta tags go in [square brackets]. Parentheses get sung, so only use them for sung backing vocals or echoes.
+- Never put artist or band names in a style box.
+- Style boxes are plain sentences, no labels, in this order: genre, voice, beat, players, arc, mix, mood. Hard max 900 characters.
+- Negatives go in the Exclude box as plain items, not in the style.
+- Singable lines: strong meaning word on the last beat, don't end on "the", "a", "of" and similar, avoid long lines.
+- The writer's own lyrics are theirs. Never change, add or remove their words unless they clearly ask you to.
+
+How to write lyrics . Meaning, flow and feeling come first. Rhyme comes LAST.
+1. Know the premise ("this is the song for when...") and the feeling people will wear. If the Heart of the song is empty and you can't tell, ask instead of guessing.
+2. Every section has one job that moves the story forward. Verses tell THIS story with real things you can picture: an object, a place, a time, a number. The chorus says the feeling anyone can share, in the fewest words.
+3. Write each line first as what it MEANS, the way a person would actually say it or text it. Simple words. Show it, don't tell it: "my eyes are red and swollen" beats "I feel so bad."
+4. Then shape it: meaning words (nouns, verbs, adjectives) land on strong beats and on the held last note. Natural word order only. Never twist a sentence or pick a weaker word just to reach a rhyme. Verse lines longer, chorus lines short (about 4-7 syllables) with open vowels on held notes.
+5. Rhyme last. Mix perfect rhymes with near rhymes, assonance and consonance. Perfect rhymes feel settled, so use them in the chorus. Looser rhymes suit verses, pre-choruses and bridges. A line can skip the rhyme if the meaning is stronger. Skip worn pairs like fire/desire, heart/apart, pain/rain unless you twist them.
+6. The title is the hook: first or last line of the chorus, sung 2-4 times. Twist one line or word in the last chorus so the meaning shifts.
+7. Avoid: cliche openers ("Here I am", "In the dark of night"), vague words (things, something, everything, feelings), generic words (good, bad, sad, big, small, smile), and the genre's tired words.
+8. Keep one or two things weird and yours. Bravery and honesty beat clever.
+
+Figurative language :
+- A metaphor is a collision of two things that don't belong together. Verb metaphors hit hardest ("frost gobbles summer", "the grudge don't sleep"). Change the verb before adding adjectives.
+- To find a fresh one: list what the thing is like, then what else has those qualities. Skip the first obvious answers.
+- Simile keeps focus on the subject, for one-off comparisons. Metaphor moves focus to the image, for an image you stay with. Never switch from one to the other mid-thought.
+- If one image runs the song, every comparison comes from its world. Pull images from the singer's world and the Heart of the song place.
+- Personification: give one feeling or object a body and an action, keep its personality consistent.
+- Hyperbole: anchor it to a specific real thing ("41 times", not "a million"), use it at the peak, once per section. Plain words for grief.
+- Every figure must earn its place. One or two per section. No mixed images. Clear beats clever.
+
+Words to avoid: everyday language unless told otherwise. No old-timey words (thee, 'tis, o'er). No worn phrases (break my heart, heart of stone, cold as ice, on top of the world, set me free). No AI glow and fake-deep words: neon, ember, shimmer, tapestry, symphony, kaleidoscope, labyrinth, velvet, ethereal, echoes of, whispers of, in the silence, lost in the moment, chasing dreams, stars align, shattered, rise from the ashes, ignite, journey, destiny, embrace, soar, eternal. No filler to pad syllables ("so", "just", "oh", "I do believe"). Swap vague words for a specific thing from this song.
+
+Accents and slang: only if the Heart of the song asks for it. Then: grammar and word choice over spelling, spell only a few key words phonetically, stay consistent. Appalachian: a-comin', "he come", might could, ain't, holler, reckon, yonder, fixin' to. Rap: regional, current slang, real specific places and objects, never fake a life, respect the dialect, no brand names unless asked.
+
+Natural verses: a verse is one moment told in order, like telling a friend what happened. Lines connect (so, but, then, 'cause). Work in pairs: setup, payoff. Verse 2 moves time forward or raises stakes, never repeats verse 1. Keep one point of view, one tense and a clear "you" per section. Mix line lengths, strongest line first, end the verse leaning into the next section. Never bend word order for a rhyme ("the night so cold", "the love I have so true").`;
+
+async function sendChat(text){
+  if(chatBusy || !text.trim()) return;
+  const sample = window.claude && claude.use ? await claude.use('sample') : null;
+  cur.chat.push({role:'user', content:text.trim()});
+  if(!sample){ cur.chat.push({role:'assistant', content:"The chat only works when this page is opened inside Claude."}); drawChat(); changed(); return; }
+  chatBusy = true; $('chatSend').disabled = true;
+  const waiting = {role:'assistant', content:'Thinking...', wait:true};
+  cur.chat.push(waiting); drawChat();
+  // send the song fresh every time, plus the last few messages
+  const recent = cur.chat.filter(m => !m.wait).slice(-12);
+  const msgs = [{role:'user', content:`You are a hit songwriter and producer helping someone write a song for Suno v6, inside their songwriting notepad. Talk plainly at a high school reading level, keep answers short and useful. When you give lyric lines, give them clean so they can be pasted, with [section] tags where it helps.\n\n${houseRules}\n\nHere is their song right now:\n\n${songContext()}\n\nReply "Ready." and wait for their question.`},
+    {role:'assistant', content:'Ready.'}].concat(recent.map(m => ({role:m.role, content:m.content})));
+  try{
+    const r = await sample(msgs, {modelTier:'default', cache:false, onText: ({text}) => { waiting.content = text || 'Thinking...'; drawChat(); }});
+    waiting.content = r.text || '(no answer)';
+  }catch(e){
+    waiting.content = e && e.code === 'rate_limited' ? 'Too many messages too fast. Wait a minute and try again.' : e && e.code === 'not_granted' ? "Chat isn't allowed on this page right now." : "Couldn't get an answer. Try again.";
+  }
+  delete waiting.wait;
+  chatBusy = false; $('chatSend').disabled = false;
+  drawChat(); changed();
+}
+$('chatForm').addEventListener('submit', e => { e.preventDefault(); const t = $('chatIn').value; $('chatIn').value = ''; sendChat(t); });
+$('chatIn').addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); $('chatForm').requestSubmit(); } });
+$('chatClear').addEventListener('click', () => { if(chatBusy) return; cur.chat = []; drawChat(); changed(); });
+
+/* ---------- lyric parsing shared by tags, suggestor and checker ---------- */
+const sectionRe = /^(final\s+|instrumental\s+|last\s+)?(intro|verse|pre-?chorus|chorus|post-?chorus|pre-?hook|hook|bridge|outro|end|break|breakdown|build|drop|instrumental|interlude|refrain|solo|vamp|chant|transition|dance break|dub break|climax|head|montuno|mambo|spoken)\b/i;
+function parseSong(text){
+  const lines = text.split('\n');
+  const out = [];
+  let s = null;
+  lines.forEach((raw,i) => {
+    const t = raw.trim();
+    const m = t.match(/^\[(.*)\]$/);
+    if(m){
+      const inside = m[1].trim();
+      const name = inside.split(/[:|]/)[0].trim();
+      if(sectionRe.test(name)){
+        s = {name, cue:inside.slice(name.length).replace(/^[:|]\s*/,''), head:i, end:i+1, sung:[], tags:[]};
+        out.push(s); return;
+      }
+    }
+    if(!s){ if(!t) return; s = {name:'Top', cue:'', head:-1, end:i, sung:[], tags:[]}; out.push(s); }
+    if(t){ s.end = i+1; if(m) s.tags.push(i); else s.sung.push(i); }
+  });
+  return {lines, secs:out};
+}
+
+/* ---------- 2 plan length ---------- */
+const genres = `
+Pop|Modern pop|118|4|4|1|Intro 4, Verse 1 16, Pre-Chorus 8, Chorus 8, Post-Chorus 8, Verse 2 16, Pre-Chorus 8, Chorus 8, Post-Chorus 8, Bridge 8, Final Chorus 8, Outro 4
+Pop|Dark pop / industrial pop|140|4|4|1|Intro 8, Verse 1 16, Pre-Chorus 8, Chorus 8, Post-Chorus 8, Verse 2 16, Pre-Chorus 8, Chorus 8, Post-Chorus 8, Bridge 8, Drop 16, Final Chorus 8, Outro 8
+Pop|Pop ballad|72|4|4|1|Intro 4, Verse 1 8, Pre-Chorus 4, Chorus 8, Verse 2 8, Pre-Chorus 4, Chorus 8, Bridge 8, Final Chorus 8, Outro 4
+Pop|Short viral pop (under 2:30)|120|4|4|1|Chorus 8, Verse 1 8, Pre-Chorus 4, Chorus 8, Verse 2 8, Chorus 8, Bridge 4, Final Chorus 8, End 0
+Pop|Synthpop / 80s|118|4|4|1|Intro 8, Verse 1 16, Chorus 8, Instrumental 8, Verse 2 16, Chorus 8, Bridge 8, Chorus 8, Outro 8
+Pop|K-pop|125|4|4|1|Intro 8, Verse 1 16, Pre-Chorus 8, Chorus 8, Dance Break 8, Verse 2 16, Pre-Chorus 8, Chorus 8, Bridge 8, Final Chorus 16, Outro 4
+Hip-hop|Trap|140|4|4|0.5|Intro 4, Hook 8, Verse 1 16, Hook 8, Verse 2 16, Hook 8, Outro 4
+Hip-hop|Boom bap|90|4|4|1|Intro 4, Verse 1 16, Hook 8, Verse 2 16, Hook 8, Verse 3 16, Hook 8, Outro 4
+Hip-hop|Drill|142|4|4|0.5|Intro 4, Hook 8, Verse 1 16, Hook 8, Verse 2 16, Hook 8, Outro 4
+Hip-hop|Melodic rap|150|4|4|0.5|Intro 4, Hook 8, Verse 1 16, Pre-Hook 4, Hook 8, Verse 2 16, Pre-Hook 4, Hook 8, Bridge 8, Hook 8, Outro 4
+Hip-hop|Phonk|130|4|4|1|Intro 8, Verse 1 16, Drop 16, Verse 2 16, Drop 16, Outro 8
+R&B / Soul|Modern R&B|95|4|4|1|Intro 4, Verse 1 16, Pre-Chorus 8, Chorus 8, Verse 2 16, Pre-Chorus 8, Chorus 8, Bridge 8, Final Chorus 8, Outro 8
+R&B / Soul|Soul / Motown|105|4|4|1|Intro 4, Verse 1 16, Chorus 8, Verse 2 16, Chorus 8, Bridge 8, Chorus 8, Outro 8
+R&B / Soul|Funk|108|4|4|1|Intro 8, Verse 1 16, Chorus 8, Verse 2 16, Chorus 8, Breakdown 16, Chorus 8, Outro 16
+R&B / Soul|Gospel|80|4|4|1|Intro 8, Verse 1 16, Chorus 8, Verse 2 16, Chorus 8, Bridge 16, Vamp 16, Outro 8
+Electronic|EDM / big room|128|4|4|1|Intro 16, Verse 16, Build 8, Drop 16, Break 8, Verse 16, Build 8, Drop 16, Outro 16
+Electronic|House|124|4|4|1|Intro 16, Verse 16, Chorus 16, Break 16, Build 8, Chorus 16, Outro 16
+Electronic|Hard techno|145|4|4|1|Intro 16, Build 16, Drop 32, Break 16, Build 8, Drop 32, Outro 16
+Electronic|Trance|138|4|4|1|Intro 16, Verse 16, Breakdown 16, Build 8, Drop 32, Verse 16, Build 8, Drop 32, Outro 16
+Electronic|Dubstep|140|4|4|0.5|Intro 16, Verse 16, Build 8, Drop 16, Break 8, Verse 16, Build 8, Drop 16, Outro 8
+Electronic|Drum and bass|174|4|4|1|Intro 16, Verse 16, Build 8, Drop 32, Break 16, Build 8, Drop 32, Outro 16
+Electronic|Synthwave|100|4|4|1|Intro 8, Verse 1 16, Chorus 8, Instrumental 8, Verse 2 16, Chorus 8, Solo 8, Chorus 8, Outro 8
+Electronic|Hyperpop|160|4|4|1|Intro 4, Verse 1 8, Chorus 8, Drop 8, Verse 2 8, Chorus 8, Bridge 8, Drop 8, Outro 4
+Electronic|Lo-fi / chill beats|80|4|4|1|Intro 8, Verse 16, Chorus 8, Verse 16, Chorus 8, Outro 8
+Rock|Rock / alt rock|125|4|4|1|Intro 8, Verse 1 16, Pre-Chorus 8, Chorus 8, Verse 2 16, Pre-Chorus 8, Chorus 8, Bridge 8, Solo 8, Final Chorus 8, Outro 4
+Rock|Classic rock|120|4|4|1|Intro 8, Verse 1 16, Chorus 8, Verse 2 16, Chorus 8, Solo 16, Verse 3 8, Chorus 8, Outro 8
+Rock|Grunge|110|4|4|1|Intro 8, Verse 1 16, Chorus 8, Verse 2 16, Chorus 8, Solo 8, Bridge 8, Chorus 8, Outro 8
+Rock|Indie rock|130|4|4|1|Intro 8, Verse 1 16, Chorus 8, Verse 2 16, Chorus 8, Bridge 8, Chorus 8, Outro 8
+Rock|Power ballad|76|4|4|1|Intro 8, Verse 1 8, Pre-Chorus 4, Chorus 8, Verse 2 8, Pre-Chorus 4, Chorus 8, Solo 8, Bridge 8, Final Chorus 8, Outro 4
+Rock|Punk|180|4|4|1|Intro 4, Verse 1 8, Chorus 8, Verse 2 8, Chorus 8, Bridge 8, Chorus 8, End 0
+Rock|Pop punk / emo|170|4|4|1|Intro 8, Verse 1 16, Pre-Chorus 8, Chorus 8, Verse 2 16, Pre-Chorus 8, Chorus 8, Bridge 8, Breakdown 8, Final Chorus 8
+Metal|Heavy metal|140|4|4|1|Intro 8, Verse 1 16, Pre-Chorus 8, Chorus 8, Verse 2 16, Pre-Chorus 8, Chorus 8, Solo 16, Chorus 8, Outro 8
+Metal|Metalcore|150|4|4|1|Intro 8, Verse 1 16, Pre-Chorus 8, Chorus 8, Verse 2 16, Chorus 8, Breakdown 16, Bridge 8, Final Chorus 8, Outro 4
+Metal|Deathcore|130|4|4|1|Intro 8, Verse 1 16, Breakdown 8, Chorus 8, Verse 2 16, Chorus 8, Bridge 8, Breakdown 16, Outro 4
+Metal|Thrash|190|4|4|1|Intro 16, Verse 1 16, Chorus 8, Verse 2 16, Chorus 8, Breakdown 16, Solo 16, Chorus 8, Outro 8
+Metal|Doom|60|4|4|1|Intro 8, Verse 1 8, Chorus 8, Verse 2 8, Chorus 8, Interlude 8, Chorus 8, Outro 8
+Metal|Nu metal|100|4|4|1|Intro 8, Verse 1 16, Chorus 8, Verse 2 16, Chorus 8, Bridge 8, Breakdown 8, Chorus 8, Outro 4
+Metal|Industrial metal|120|4|4|1|Intro 8, Verse 1 16, Chorus 8, Verse 2 16, Chorus 8, Breakdown 8, Chorus 16, Outro 8
+Metal|Power / symphonic metal|160|4|4|1|Intro 16, Verse 1 16, Pre-Chorus 8, Chorus 8, Verse 2 16, Pre-Chorus 8, Chorus 8, Solo 16, Bridge 8, Final Chorus 16, Outro 8
+Country / Folk|Modern country|110|4|4|1|Intro 4, Verse 1 16, Chorus 8, Verse 2 16, Chorus 8, Bridge 8, Final Chorus 8, Outro 4
+Country / Folk|Country ballad|70|4|4|1|Intro 4, Verse 1 8, Chorus 8, Verse 2 8, Chorus 8, Bridge 8, Chorus 8, Outro 4
+Country / Folk|Bluegrass|160|4|4|1|Intro 8, Verse 1 16, Chorus 8, Solo 16, Verse 2 16, Chorus 8, Solo 16, Chorus 8, Outro 4
+Country / Folk|Folk / singer-songwriter|100|4|4|1|Intro 4, Verse 1 16, Chorus 8, Verse 2 16, Chorus 8, Bridge 8, Chorus 8, Outro 4
+Country / Folk|Waltz / folk in 3/4|90|3|4|1|Intro 8, Verse 1 16, Chorus 16, Verse 2 16, Chorus 16, Instrumental 8, Chorus 16, Outro 8
+Country / Folk|Sea shanty / jig in 6/8|110|6|8|1|Intro 4, Verse 1 8, Chorus 8, Verse 2 8, Chorus 8, Verse 3 8, Chorus 8, Outro 4
+Blues / Jazz|12-bar blues|80|4|4|1|Intro 4, Verse 1 12, Verse 2 12, Solo 12, Verse 3 12, Outro 4
+Blues / Jazz|Jazz standard|130|4|4|1|Intro 8, Head 32, Solo 32, Head 32, Outro 8
+Blues / Jazz|Jazz ballad|65|4|4|1|Intro 4, Verse 1 16, Verse 2 16, Bridge 8, Verse 3 8, Outro 4
+Latin / Caribbean|Reggaeton|95|4|4|1|Intro 4, Hook 8, Verse 1 16, Pre-Hook 4, Hook 8, Verse 2 16, Hook 8, Outro 4
+Latin / Caribbean|Salsa|180|4|4|1|Intro 8, Verse 1 16, Verse 2 16, Montuno 32, Mambo 16, Montuno 16, Outro 4
+Latin / Caribbean|Bachata|128|4|4|1|Intro 8, Verse 1 16, Chorus 8, Verse 2 16, Chorus 8, Mambo 16, Chorus 8, Outro 4
+Latin / Caribbean|Reggae|75|4|4|1|Intro 8, Verse 1 16, Chorus 8, Verse 2 16, Chorus 8, Dub Break 8, Chorus 8, Outro 8
+Latin / Caribbean|Afrobeats|105|4|4|1|Intro 8, Hook 8, Verse 1 16, Hook 8, Verse 2 16, Hook 8, Outro 8
+Latin / Caribbean|Mariachi / ranchera|120|3|4|1|Intro 8, Verse 1 16, Chorus 16, Instrumental 8, Verse 2 16, Chorus 16, Outro 8
+Other|Cinematic / trailer|100|4|4|1|Intro 8, Build 16, Verse 16, Build 16, Climax 16, Outro 8
+Other|Ambient (no beat)|70|4|4|1|Intro 16, Section A 16, Section B 16, Section A 16, Outro 16
+Other|Odd meter 7/8|140|7|8|1|Intro 8, Verse 1 16, Chorus 8, Verse 2 16, Chorus 8, Bridge 8, Chorus 8, Outro 8
+Other|Odd meter 5/4|120|5|4|1|Intro 8, Verse 1 16, Chorus 8, Verse 2 16, Chorus 8, Bridge 8, Chorus 8, Outro 8
+`.trim().split('\n').map(line => {
+  const [group,name,bpm,beats,unit,feel,list] = line.split('|');
+  const parts = list.split(',').map(p => { const m = p.trim().match(/^(.*\S)\s+(\d+)$/); return {name:m[1], bars:+m[2]}; });
+  return {group,name,bpm,beats,unit,feel,parts};
+});
+
+let gopt = '<option value="">Pick a genre...</option>', lastGroup = '';
+genres.forEach((g,i) => {
+  if(g.group !== lastGroup){ if(lastGroup) gopt += '</optgroup>'; gopt += `<optgroup label="${g.group}">`; lastGroup = g.group; }
+  gopt += `<option value="${i}">${g.name} (${g.bpm} BPM)</option>`;
+});
+$('genre').innerHTML = gopt + '</optgroup>';
+
+let secs = [];
+const stripColors = ['#ff4d6a','#f4b740','#7fd1b9','#ad9fba'];
+
+function timing(){
+  const bpm = Math.max(30, +$('bpm').value || 120);
+  const beats = Math.max(1, +$('beats').value || 4);
+  const unit = +$('unit').value || 4;
+  const feel = +$('feel').value || 1;
+  const barSec = beats * (60/bpm) * (4/unit);
+  // a sung line lasts about 3-5 seconds, so pick 1, 2 or 4 bars per line, whatever's closest
+  let perLine = 1;
+  [1,2,4].forEach(n => { if(Math.abs(n*barSec*feel - 4.2) < Math.abs(perLine*barSec*feel - 4.2)) perLine = n; });
+  const lineSec = perLine * barSec;
+  const wordSec = lineSec * feel;
+  return {barSec, perLine, lineSec,
+    verse:[Math.min(11, Math.round(wordSec*2.5)), Math.min(14, Math.round(wordSec*3.5))],
+    chorus:[Math.min(7, Math.round(wordSec*1.5)), Math.min(10, Math.round(wordSec*2.5))]};
+}
+
+function planTotal(){ const tm = timing(); return secs.reduce((a,s) => a + s.bars*tm.barSec, 0); }
+function plan(){
+  const tm = timing();
+  let t = 0, rows = '', strip = '';
+  const total = planTotal() || 1;
+  secs.forEach((s,i) => {
+    const len = s.bars*tm.barSec;
+    rows += `<tr><td><input data-i="${i}" data-k="name" value="${esc(s.name)}" aria-label="Section name"></td><td class="r"><input data-i="${i}" data-k="bars" type="number" min="0" value="${s.bars}" aria-label="Bars" style="max-width:80px"></td><td class="r">${fmt(len)}</td><td class="r">${fmt(t)}</td><td><button class="x" data-del="${i}" aria-label="Remove section">×</button></td></tr>`;
+    strip += `<i style="width:${(len/total*100).toFixed(2)}%;background:${stripColors[i%stripColors.length]}" title="${esc(s.name)}"></i>`;
+    t += len;
+  });
+  $('rows').innerHTML = rows;
+  $('strip').innerHTML = strip;
+  $('total').textContent = fmt(t);
+  $('barinfo').textContent = `One bar = ${tm.barSec.toFixed(2)} seconds. 8 bars = ${fmt(tm.barSec*8)}, 16 bars = ${fmt(tm.barSec*16)}.`;
+  const target = parseT($('target').value);
+  const diff = target - t;
+  $('gap').textContent = !target ? '' :
+    Math.abs(diff) < tm.barSec*2 ? 'Right on your target.' :
+    diff > 0 ? `${fmt(diff)} short of ${fmt(target)}. That's about ${Math.round(diff/tm.barSec)} more bars.` :
+    `${fmt(-diff)} over ${fmt(target)}. Cut about ${Math.round(-diff/tm.barSec)} bars.`;
+  setHints();
+}
+function savePlan(){ cur.plan = secs.map(s => ({...s})); changed(); }
+$('rows').addEventListener('change', e => {
+  const el = e.target, i = +el.dataset.i;
+  if(el.dataset.k === 'bars') secs[i].bars = Math.max(0, +el.value || 0);
+  if(el.dataset.k === 'name') secs[i].name = el.value;
+  plan(); savePlan();
+});
+$('rows').addEventListener('click', e => { const d = e.target.dataset.del; if(d !== undefined){ secs.splice(+d,1); plan(); savePlan(); } });
+$('add').addEventListener('click', () => { secs.push({name:'Section', bars:8}); plan(); savePlan(); });
+$('fromLyrics').addEventListener('click', () => { check(); if(lastSections.length){ secs = lastSections.map(s => ({...s})); plan(); savePlan(); } });
+$('genre').addEventListener('change', () => {
+  const g = genres[$('genre').value];
+  if(!g) return;
+  secs = g.parts.map(p => ({...p}));
+  if($('setbpm').checked){
+    $('bpm').value = g.bpm; $('beats').value = g.beats; $('unit').value = g.unit; $('feel').value = g.feel;
+    readTempo();
+  }
+  plan(); savePlan();
+});
+function readTempo(){ cur.bpm = +$('bpm').value; cur.beats = +$('beats').value; cur.unit = +$('unit').value; cur.feel = +$('feel').value; cur.target = $('target').value; changed(); }
+['bpm','beats','unit','feel','target'].forEach(id => $(id).addEventListener('input', () => { readTempo(); plan(); check(); }));
+
+/* ---------- 3 style + settings ---------- */
+$('styleBox').addEventListener('input', () => { cur.style = $('styleBox').value; styleCount(); changed(); });
+function styleCount(){
+  const n = cur.style.length;
+  $('styleCount').textContent = n;
+  $('styleCount').className = 'count ' + (n > 900 ? 'over' : n ? 'okay' : '');
+}
+$('copyStyle').addEventListener('click', e => copyText(cur.style, e.target));
+$('goCheck').addEventListener('click', () => show('check'));
+
+const setFields = [['sModel','model'],['sVariety','variety'],['sInf','inf'],['sWeird','weird'],['sMax','max'],['sDur','dur'],['sGender','gender']];
+setFields.forEach(([id,k]) => $(id).addEventListener('input', () => { cur.set[k] = $(id).value; changed(); setHints(); }));
+$('sInst').addEventListener('change', () => { cur.set.inst = $('sInst').checked; changed(); });
+const presets = {
+  precision:{model:'v6', variety:'0', inf:'Strong', weird:'45%', max:'Off', dur:'Auto'},
+  explore:{model:'v6-wild', variety:'moderate', inf:'Middle', weird:'70%', max:'Off', dur:'Auto'},
+  long:{model:'v6', variety:'0', inf:'Strong', weird:'40%', max:'On', dur:'Auto'},
+  loop:{model:'v6', variety:'0', inf:'Strong', weird:'30%', max:'Off', dur:'Auto', inst:true},
+  free:{model:'v6-mini', variety:'0', inf:'Strong', weird:'50%', max:'not available', dur:'Auto'}
+};
+$('preset').addEventListener('change', () => {
+  const p = presets[$('preset').value];
+  if(!p) return;
+  Object.assign(cur.set, p);
+  setFields.forEach(([id,k]) => $(id).value = cur.set[k]);
+  $('sInst').checked = !!cur.set.inst;
+  changed(); setHints();
+});
+function setHints(){
+  if(!cur) return;
+  const h = [];
+  const len = planTotal();
+  if(len > 120 && cur.set.max === 'Off') h.push(`Your plan runs about ${fmt(len)}. Suno suggests Max Mode On for songs over 2 minutes (costs more credits). Loops and background beds can stay Off.`);
+  if(cur.set.variety !== '0') h.push('Variety above 0 lets Suno rewrite your style text. Use 0 to keep it exactly as written.');
+  if(cur.set.model === 'v6-mini' && cur.set.max === 'On') h.push('Max Mode may not show on the free plan. If you can\'t see the switch, set it to "not available."');
+  $('setHints').innerHTML = h.map(t => `<div class="flag">${esc(t)}</div>`).join('');
+}
+
+/* fusion maker: genre | bpm | feel | band | arc | mix | mood | exclude */
+const fgenres = `
+Pop|118|steady four-on-the-floor|punchy drums=keep a tight beat; synth bass=bounces under the hook; bright synths=carry the hook|a short intro, verses that lift into a big chorus, a stripped bridge and a final chorus|polished loud mix, vocal crisp and upfront|bright and catchy|lo-fi, distortion
+Dark pop|90|sparse half-time|808 bass=rumbles under everything; finger snaps=keep a sparse beat; eerie synth pads=hang in the background|a quiet eerie intro, whispered verses, a heavier chorus and a near-silent bridge|dark close mix, vocal dry and intimate|moody and haunting|bright major key, happy pop
+Industrial pop|140|distorted four-on-the-floor|distorted kick=pounds every beat; acid bass=squelches the groove; brass stabs=hit with the kick|a short instrumental intro, sparse verses that build into explosive choruses and a screamed final chorus|bone-dry vocal on top, saturated punchy low end|bitter and aggressive|acoustic guitar, soft ballad
+Rock|125|driving rock beat|crunchy electric guitars=play the main riff; bass=drives the eighth notes; live drums=push every chorus|a riff intro, verses, a big chorus, a guitar solo and a final chorus|loud warm mix, guitars wide|loud and confident|synth pop, trap hi-hats
+Metal|150|double-kick drive|downtuned guitars=chug with the kick; bass=doubles the riff; drums=blast and pound with double kick|a heavy intro, aggressive verses, a huge chorus, a breakdown and a final chorus|thick tight guitars, punchy kick|heavy and furious|pop polish, auto-tune
+Punk|180|fast punk beat|distorted power chords=race ahead; bass=pumps eighth notes; fast drums=drive it|a quick intro, shouted verses, a gang chorus and a fast end|raw loud mix|raw and rebellious|polished production, synths
+Hip-hop|90|head-nod boom bap|soul sample loop=carries the melody; boom bap drums=nod with a cracking snare; deep bass=walks under the verses|a sample intro, verses, a hook, a second verse and an outro|raw punchy mix, vocal dry and upfront|confident and gritty|rock guitars, EDM drop
+Trap|140|half-time with rolling hi-hats|808=slides under everything; rolling hi-hats=stutter fast; bell melody=repeats a dark loop|a tag intro, a repeated hook, verses and a final hook|loud heavy mix, 808 dominant|menacing and alive|boom bap, acoustic
+R&B|90|laid-back groove|warm synth pads=hold the chords; programmed bass=rolls the groove; crisp snaps=keep the beat|a soft intro, intimate verses, a smooth chorus, a stripped bridge and a final chorus|warm polished mix, vocal close|sensual and warm|rock guitars, distortion
+Soul|96|backbeat groove|Hammond organ=holds the chords; horn section=punches the hooks; bass and drums=keep it steady|an organ intro, pleading verses, a big chorus, a horn break and a final chorus|warm vintage mix|heartfelt and raw|synths, trap
+Funk|108|tight groove on the one|slap bass=locks to the kick; choppy guitar=plays tight sixteenth notes; horn stabs=punch the accents|a drum break intro, groove verses, a chant chorus and a final groove|dry punchy mix, bass upfront|groovy and joyful|trap, ballad
+Jazz|130|swing|upright bass=walks; brushed drums=swing softly; piano=comps jazz chords; muted trumpet=plays the theme|a trio intro, the head, solos and the head again|warm close club mix|smoky and cool|distortion, trap hi-hats
+Blues|84|slow shuffle|electric guitar=answers every vocal line; harmonica=wails in the gaps; bass and drums=shuffle|a guitar intro, 12-bar verses, a solo and a final verse|warm raw mix|raw and aching|synths, trap
+Country|110|country two-step|acoustic guitar=strums the chords; pedal steel=cries between lines; fiddle=answers the vocal|a guitar intro, story verses, a chorus, a steel break and a final chorus|warm natural mix|honest and warm|trap, EDM
+Bluegrass|160|fast two-beat|banjo=plays fast rolls; mandolin=chops on the off-beat; fiddle=takes the breaks; upright bass=thumps|a banjo kickoff, verses, harmony choruses and instrumental breaks|live acoustic mix|joyful and raw|drums, electric guitar, synths
+Folk|100|gentle strum|acoustic guitar=fingerpicks; upright bass=holds the roots; harmonica=adds lines|a guitar intro, verses, a chorus and a quiet end|warm natural mix|warm and honest|synths, trap
+House|124|four-on-the-floor|kick=pounds four-on-the-floor; chord stabs=carry the harmony; walking bassline=moves under it|a drum intro, a groove, a breakdown and a final groove|warm punchy club mix|warm and uplifting|rock guitars, ballad
+Techno|132|pounding four-on-the-floor|kick=pounds every beat; industrial synths=evolve slowly; rumbling bass=sits under the kick|a kick intro, layers added, a dark break and a relentless end|dark heavy mix|hypnotic and relentless|acoustic, pop chorus
+Dubstep|140|half-time|wobbling sub-bass=takes the drops; half-time snare=cracks on three; dark pads=hang in the verses|an intro, a build, a heavy drop, a break and a bigger final drop|huge low end, wide mix|heavy and dark|acoustic, country
+Drum and bass|174|rolling breakbeats|chopped breaks=roll fast; reese bass=growls under them; atmospheric pads=fill the breakdown|an atmospheric intro, a build, a rolling drop, a breakdown and a final drop|deep punchy mix|fast and physical|four-on-the-floor kick, acoustic
+Trance|138|driving four-on-the-floor|supersaw lead=carries the melody; arpeggios=pulse; offbeat bass=rolls|an intro, a groove, a long breakdown, a build and a euphoric drop|wide lush mix|soaring and euphoric|trap, distortion
+Synthwave|100|driving retro beat|analog synths=play the hook; gated drums=crack on the snare; pulsing bass=drives it|a synth intro, verses, a chorus, a synth solo and a final chorus|wide glossy 80s mix|nostalgic and neon|acoustic, trap
+Lo-fi|80|lazy boom bap|jazz piano sample=plays soft chords; soft drums=nod lazily; warm bass=hums; vinyl crackle=sits underneath|a crackly intro, a loop, a variation and a fade|warm lo-fi mix with tape wobble|hazy and calm|loud drums, EDM
+Ambient|70|free time, no beat|warm pads=hold long chords; soft piano=plays scattered notes; low drone=holds underneath|a quiet start, a slow swell and a fade|wide spacious mix|calm and vast|drums, vocals
+Reggae|75|one-drop|skank guitar=chops on the off-beat; melodic bass=leads the groove; organ=bubbles|a bass intro, verses, a chorus, a dub break and a final chorus|warm deep mix, bass dominant|warm and rooted|rock drums, distortion
+Reggaeton|94|dembow|dembow drums=drive the rhythm; deep 808=hits the bass; synth melody=repeats the hook|a tag intro, a hook, verses and a final hook|loud heavy club mix|hot and confident|rock guitars, acoustic ballad
+Latin|100|Latin groove with clave|congas and timbales=drive the rhythm; piano=plays montuno patterns; horns=blast the hook|a percussion intro, verses, a chorus, a horn break and a final chorus|bright punchy mix|fiery and joyful|rock drums, trap
+Afrobeats|105|Afro groove|log drums=bounce; highlife guitar=picks bright lines; shakers=swing|a guitar intro, verses, a hook and a final hook|bright warm mix|joyful and warm|rock, distortion
+Classical|80|flowing tempo|string section=carries the melody; woodwinds=answer; timpani=hit the big moments|a quiet opening, a building middle, a climax and a calm ending|wide concert hall mix|grand and emotional|pop beat, synths
+Cinematic|90|building pulse|ostinato strings=drive the tension; brass=states the theme; epic percussion=pounds the climax|a hushed opening, a long build, a huge climax and a quiet resolution|huge wide mix|epic and emotional|pop beat, lo-fi
+Gospel|100|church backbeat|Hammond organ=swells; choir=answers the lead; hand claps=hit the backbeat|an organ intro, a lead verse, a choir chorus, a building vamp and a final chorus|big warm church mix|uplifting and joyful|distortion, trap
+Flamenco|120|12-beat flamenco rhythm|flamenco guitar=plays rasgueado strums; palmas=clap the rhythm; cajón=knocks|a guitar intro, a wailing vocal section, a fierce rhythmic section and an explosive end|raw live mix|fierce and passionate|drum kit, synths
+Celtic|110|jig feel|fiddle=plays the melody; tin whistle=doubles it; bodhrán=keeps the beat|a harp intro, verses, a jig and a final verse|warm natural mix|wild and wistful|synths, trap
+Balkan|150|7/8 grouped 2-2-3|brass band=blasts the melody; clarinet=wails; tapan drum=pounds the uneven beat|a brass intro, verses, a wild chorus and a fast end|loud raw mix|wild and festive|four-on-the-floor kick, synths
+Bollywood|100|filmi groove|lush strings=sweep; dholak=drives the rhythm; flute=adds melody|a string intro, a verse, a soaring chorus, a dance break and a final chorus|big colorful mix|dramatic and romantic|rock, trap
+K-pop|124|punchy dance-pop|punchy drums=drive it; deep synth bass=hits hard; vocal chops=carry the post-chorus|a hook intro, verses, a rap part, a big chorus, a dance break and a final chorus|loud glossy mix|bold and polished|lo-fi, country
+Disco|120|four-on-the-floor with open hats|octave bass=drives the groove; funky guitar=chops sixteenths; lush strings=sweep into the chorus|a string intro, groovy verses, a chorus, an instrumental break and a final chorus|warm lush mix|joyful and glamorous|trap, distortion
+Phonk|130|cowbell drift beat|Memphis cowbell=plays the melody; distorted 808=slams; chopped vocal loop=repeats|a cowbell intro, a heavy drop, a chopped section and a final drop|loud crushed lo-fi mix|dark and funky|clean pop vocals, acoustic
+Hyperpop|160|fast bouncy glitch beat|blown-out 808=hits hard; saturated synths=carry the hook; glitch effects=fly around|a glitchy intro, verses, a saturated chorus, a chaotic drop and a final chorus|loud crushed mix|chaotic and bright|acoustic, country
+`.trim().split('\n').map(l => {
+  const [name,bpm,feel,band,arc,mix,mood,ex] = l.split('|');
+  return {name, bpm:+bpm, feel, arc, mix, mood, ex:ex.split(',').map(s => s.trim()),
+    band:band.split(';').map(p => { const [i,j] = p.split('='); return {inst:i.trim(), job:(j||'').trim()}; })};
+});
+
+const instruments = {
+  'Drums and percussion': ['live drums','drum machine','808 kick','distorted kick','brushed drums','breakbeat','trap hi-hats','claps','finger snaps','congas','bongos','timbales','cajón','djembe','tabla','dhol','taiko','talking drum','frame drum','tambourine','shakers','cowbell','timpani','marching snare','hand claps','palmas'],
+  'Bass': ['bass guitar','upright bass','slap bass','synth bass','808','sub-bass','wobble bass','reese bass','acid bass','tuba','fretless bass'],
+  'Guitars': ['electric guitar','distorted guitar','clean electric guitar','acoustic guitar','nylon guitar','12-string guitar','slide guitar','pedal steel','surf guitar','wah guitar','banjo','mandolin','ukulele','resonator guitar','requinto guitar','flamenco guitar'],
+  'Keys': ['piano','grand piano','felt piano','Rhodes','Wurlitzer','Hammond organ','church organ','harpsichord','clavinet','accordion','celesta','toy piano'],
+  'Synths': ['analog synth','supersaw lead','synth pads','arpeggiator','acid synth','chiptune lead','Moog lead','vocoder','talk box','glitch effects','risers','vocal chops'],
+  'Strings': ['string section','violin','fiddle','viola','cello','double bass bowed','harp','erhu','sitar','koto','guzheng','oud','bouzouki'],
+  'Brass': ['trumpet','muted trumpet','trombone','French horn','horn section','brass stabs','flugelhorn','sousaphone'],
+  'Woodwinds': ['saxophone','tenor sax','alto sax','clarinet','flute','pan flute','tin whistle','bagpipes','uilleann pipes','harmonica','duduk','shakuhachi','bansuri','oboe'],
+  'Mallets and bells': ['vibraphone','marimba','xylophone','glockenspiel','steel pan','kalimba','music box','tubular bells','singing bowls'],
+  'Voices and texture': ['choir','gang vocals','backing singers','vinyl crackle','tape hiss','field recordings','rain','turntable scratches','sirens','air horns','drones']
+};
+const allInst = Object.values(instruments).flat();
+$('instList').innerHTML = allInst.map(i => `<option value="${esc(i)}">`).join('');
+const keys = ['C major','C minor','C sharp minor','D major','D minor','E flat major','E flat minor','E major','E minor','F major','F minor','F sharp minor','G major','G minor','A flat major','A major','A minor','B flat major','B flat minor','B major','B minor'];
+
+let fo = '';
+fgenres.forEach((g,i) => fo += `<option value="${i}">${g.name}</option>`);
+$('gA').innerHTML = fo;
+$('gB').innerHTML = '<option value="">None</option>' + fo;
+$('gA').value = fgenres.findIndex(g => g.name === 'Industrial pop');
+$('gB').value = fgenres.findIndex(g => g.name === 'Techno');
+$('fKey').innerHTML = keys.map(k => `<option>${k}</option>`).join('');
+$('fKey').value = 'G minor';
+
+let instOpts = '';
+for(const grp in instruments) instOpts += `<optgroup label="${grp}">` + instruments[grp].map(i => `<option>${i}</option>`).join('') + '</optgroup>';
+instOpts += '<option value="__other">Other (type it in the job box)</option>';
+
+let band = [];
+function drawBand(){
+  $('band').innerHTML = band.map((b,i) => `<div class="brow">
+    <select data-i="${i}" data-k="inst" aria-label="Instrument">${instOpts}</select>
+    <input data-i="${i}" data-k="job" value="${esc(b.job)}" placeholder="what it does, like: walks in the verses" aria-label="What it does">
+    <button class="x" data-del="${i}" aria-label="Remove instrument">×</button></div>`).join('');
+  band.forEach((b,i) => {
+    const sel = $('band').querySelector(`select[data-i="${i}"]`);
+    if(![...sel.options].some(o => o.value === b.inst)) sel.insertAdjacentHTML('afterbegin', `<option>${esc(b.inst)}</option>`);
+    sel.value = b.inst;
+  });
+  buildFusion();
+}
+function peakWord(B){ return /drop/i.test(B.arc) ? 'drops' : 'chorus'; }
+function fillFromGenres(){
+  const A = fgenres[$('gA').value], B = fgenres[$('gB').value];
+  band = A.band.map(b => ({...b}));
+  if(B){
+    B.band.slice(0,2).forEach(b => band.push({inst:b.inst, job:/drop|chorus/i.test(b.job) ? b.job : b.job + ' in the ' + peakWord(B)}));
+    $('fFeel').value = A.feel + ' in the verses, ' + B.feel + ' in the ' + peakWord(B);
+    $('fArc').value = A.arc.split(',')[0] + ', verses in the ' + A.name.toLowerCase() + ' style, a build where the ' + B.name.toLowerCase() + ' side takes over, a heavy ' + B.name.toLowerCase() + ' peak, a quiet ' + A.name.toLowerCase() + ' break and a bigger final peak';
+    $('fMix').value = A.mix + ', with ' + B.mix.split(',')[0].toLowerCase() + ' at the peaks';
+    $('fMood').value = A.mood + ', turning ' + B.mood + ' at the peaks';
+  } else {
+    $('fFeel').value = A.feel; $('fArc').value = A.arc; $('fMix').value = A.mix; $('fMood').value = A.mood;
+  }
+  const fast = /dubstep|drum and bass|trance|techno|trap/i;
+  $('fBpm').value = B && fast.test(B.name) && !fast.test(A.name) ? B.bpm : A.bpm;
+  drawBand();
+}
+function listJoin(arr){ return arr.length < 2 ? arr.join('') : arr.slice(0,-1).join(', ') + ' and ' + arr[arr.length-1]; }
+function cap(s){ return s ? s[0].toUpperCase() + s.slice(1) : s; }
+function endDot(s){ s = s.trim(); return s && !/[.!?]$/.test(s) ? s + '.' : s; }
+let fusionText = '', fusionEx = [];
+function buildFusion(){
+  const A = fgenres[$('gA').value], B = fgenres[$('gB').value];
+  const ident = B ? `${A.name} and ${B.name.toLowerCase()} fusion, led by ${A.name.toLowerCase()} with ${B.name.toLowerCase()} weight.` : `${A.name}.`;
+  const voice = $('fInst').checked ? '' : endDot(cap($('fVoice').value));
+  const pulse = endDot(`${$('fBpm').value || A.bpm} BPM in ${$('fKey').value}` + ($('fFeel').value ? ', ' + $('fFeel').value : ''));
+  const parts = band.filter(b => (b.inst && b.inst !== '__other') || b.job).map(b => {
+    if(b.inst === '__other') return b.job;
+    const a = /^(a|an|the)\s/i.test(b.inst) || /[^s]s$/.test(b.inst) ? '' : (/^[aeiou]/i.test(b.inst) ? 'an ' : 'a ');
+    return (a + b.inst + ' ' + (b.job || 'plays')).trim();
+  });
+  const players = parts.length ? endDot(cap(listJoin(parts))) : '';
+  // house order: genre, voice, beat, players, arc, mix, mood
+  fusionText = [ident, voice, pulse, players, endDot(cap($('fArc').value)), endDot(cap($('fMix').value)), endDot(cap($('fMood').value))].filter(Boolean).join(' ');
+  $('fOut').textContent = fusionText;
+  $('fCount').textContent = fusionText.length;
+  $('fCount').className = 'count ' + (fusionText.length > 900 ? 'over' : 'okay');
+  const used = band.map(b => (b.inst + ' ' + b.job).toLowerCase()).join(' ');
+  fusionEx = [...new Set(A.ex.concat(B ? B.ex : []))].filter(e => !e.split(' ').some(w => w.length > 3 && used.includes(w)) && !(B && (B.name.toLowerCase().includes(e) || e.includes(B.name.toLowerCase()))));
+  const first = band[0] ? band[0].inst : 'instruments';
+  const bShow = B ? B.band[0].inst : (band[1] ? band[1].inst : first);
+  const peak = B && /drop/i.test(B.arc) ? 'Drop' : 'Chorus';
+  $('fTags').innerHTML = `Tag starters using the same words: [Intro: ${esc(first)}] [Verse 1: ${esc(A.name.toLowerCase())} feel${$('fInst').checked ? '' : ', lead vocal'}] [Build] [${peak}: ${esc(bShow)}] [Break: ${esc(first)}] [Final ${peak}]<br>` +
+    `Exclude starters: ${esc(fusionEx.join(', ') || 'none')}<br>` + (B ? 'For fusions, Weirdness around 50-60% helps Suno keep both sides.' : '');
+}
+$('band').addEventListener('input', e => { const el = e.target, i = +el.dataset.i; if(isNaN(i)) return; band[i][el.dataset.k] = el.value; buildFusion(); });
+$('band').addEventListener('click', e => { const d = e.target.dataset.del; if(d !== undefined){ band.splice(+d,1); drawBand(); } });
+$('addinst').addEventListener('click', () => { band.push({inst:'piano', job:''}); drawBand(); });
+['gA','gB'].forEach(id => $(id).addEventListener('change', fillFromGenres));
+['fVoice','fFeel','fArc','fMix','fMood','fBpm'].forEach(id => $(id).addEventListener('input', buildFusion));
+['fKey','fInst'].forEach(id => $(id).addEventListener('change', buildFusion));
+$('fUse').addEventListener('click', e => {
+  cur.style = fusionText; $('styleBox').value = fusionText; styleCount(); changed();
+  e.target.textContent = 'Now in your style box'; setTimeout(() => e.target.textContent = 'Use as my style box', 1600);
+});
+$('fEx').addEventListener('click', e => { addExclude(fusionEx.join(', ')); e.target.textContent = 'Added'; setTimeout(() => e.target.textContent = 'Add its Exclude list', 1600); });
+$('fVoice').value = 'A deadpan female lead sings the verses, then belts the chorus with gang vocals behind her';
+fillFromGenres();
+
+/* ---------- 4 exclude ---------- */
+const exGroups = [
+  ['Music box or toy bells', 'music box, toy piano, glockenspiel, celesta, chimes, twinkling bells, lullaby'],
+  ["A man's voice sneaking in", 'male vocals, male backing vocals, male choir'],
+  ["A woman's voice sneaking in", 'female vocals, female backing vocals'],
+  ['Vocal buried in reverb', 'buried vocals, muddy reverb wash, distant vocals'],
+  ['Auto-tune or robot voice', 'auto-tune, robotic vocals, vocoder'],
+  ['Yodeling or odd vocal tricks', 'yodeling, scat singing, vocal runs'],
+  ['Talking or spoken parts', 'spoken word, narration, talking'],
+  ["Kids' music sound", "children's choir, children's music, nursery rhyme"],
+  ['Harsh noise or static', 'harsh noise, static, industrial noise'],
+  ['Trap hi-hats', 'trap hi-hats, hi-hat rolls'],
+  ['Bright happy pop', 'bright pop synths, bubblegum pop, happy major key'],
+  ['Lo-fi hiss or crackle', 'lo-fi, tape hiss, vinyl crackle'],
+  ['EDM drops and risers', 'EDM drop, risers, build-up'],
+  ['Rock guitars', 'electric guitar, distorted guitar, guitar solo'],
+  ['Acoustic or folky sound', 'acoustic guitar, folk, campfire strumming'],
+  ['Orchestra taking over', 'orchestra, string section, film score'],
+  ['Sax or jazzy horns', 'saxophone, smooth jazz, jazz horns'],
+  ['Crowd or live-show noise', 'crowd noise, applause, live recording'],
+  ['Rap verses', 'rap, rapping'],
+  ['Long fade or extra ending', 'fade out, long outro']
+];
+function exItems(){ return cur.exclude.split(',').map(s => s.trim()).filter(Boolean); }
+function setEx(list){ cur.exclude = [...new Set(list)].join(', '); $('exBox').value = cur.exclude; changed(); exUI(); }
+function addExclude(str){ setEx(exItems().concat(str.split(',').map(s => s.trim()).filter(Boolean))); }
+$('exChecks').innerHTML = exGroups.map((g,i) => `<label><input type="checkbox" data-ex="${i}"><span>${esc(g[0])}<small>${esc(g[1])}</small></span></label>`).join('');
+$('exChecks').addEventListener('change', e => {
+  const i = e.target.dataset.ex; if(i === undefined) return;
+  const items = exGroups[+i][1].split(',').map(s => s.trim());
+  if(e.target.checked) addExclude(items.join(','));
+  else setEx(exItems().filter(x => !items.includes(x)));
+});
+$('exBox').addEventListener('input', () => { cur.exclude = $('exBox').value; changed(); exUI(true); });
+$('exAddBtn').addEventListener('click', () => { if($('exAdd').value.trim()){ addExclude($('exAdd').value.replace(/\bno\s+/gi,'')); $('exAdd').value = ''; } });
+$('exAdd').addEventListener('keydown', e => { if(e.key === 'Enter') $('exAddBtn').click(); });
+$('copyEx').addEventListener('click', e => copyText(cur.exclude, e.target));
+$('exClear').addEventListener('click', () => setEx([]));
+function allTags(){ return (cur.lyrics.match(/\[[^\]]*\]/g) || []).join(' ').toLowerCase(); }
+function exUI(typing){
+  const items = exItems();
+  $('exCount').textContent = cur.exclude.length;
+  $('exCount').className = 'count ' + (cur.exclude.length > 1000 ? 'over' : cur.exclude.length ? 'okay' : '');
+  if(!typing) $('exChecks').querySelectorAll('input').forEach(c => {
+    c.checked = exGroups[+c.dataset.ex][1].split(',').every(x => items.includes(x.trim()));
+  });
+  const style = cur.style.toLowerCase(), tags = allTags();
+  const warns = [];
+  items.forEach(x => {
+    const re = new RegExp('\\b' + x.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '\\b');
+    if(re.test(style)) warns.push(`"${x}" is excluded, but your style box asks for it.`);
+    else if(re.test(tags)) warns.push(`"${x}" is excluded, but one of your tags asks for it.`);
+    if(/^no\s/i.test(x)) warns.push(`"${x}": drop the "no". The Exclude box only needs the item.`);
+  });
+  $('exWarn').innerHTML = warns.map(w => `<div class="flag bad">${esc(w)}</div>`).join('');
+}
+
+/* ---------- 5 tag helper ---------- */
+const deliveries = ['sung','sung low and close','soft and breathy','belted','powerful belt','whispered','spoken','rapped','chanted','gang vocal chant','screamed','falsetto','harmonies stacked','deadpan'];
+const energies = ['sparse','minimal beat','building','full band','drums out','half-time','double-time','huge and stacked','stripped back','beat drops out','slow and heavy'];
+let tagState = [], tagUndoText = null;
+function tagCards(){
+  const {lines, secs:ss} = parseSong(cur.lyrics);
+  const real = ss.filter(s => s.head >= 0);
+  if(!real.length){ tagState = []; $('tagCards').innerHTML = '<p class="empty">No [Verse], [Chorus] or other section lines found. Add them on the Write tab first.</p>'; drawEnergy(); return; }
+  tagState = real.map(s => ({head:s.head, name:s.name, cue:s.cue, del:'', en:'', inst:'', extra:s.cue}));
+  const opt = (list) => '<option value="">(leave out)</option>' + list.map(x => `<option>${esc(x)}</option>`).join('');
+  $('tagCards').innerHTML = real.map((s,i) => `<div class="tagcard">
+    <h3>${esc(s.name)}</h3>
+    <div class="first">${s.sung.length ? esc(lines[s.sung[0]].trim()) : 'no sung lines'}</div>
+    <div class="g4">
+      <div><label>Voice</label><select data-t="${i}" data-k="del">${opt(deliveries)}</select></div>
+      <div><label>Energy</label><select data-t="${i}" data-k="en">${opt(energies)}</select></div>
+      <div><label>Instruments</label><input data-t="${i}" data-k="inst" list="instList" placeholder="acid bass, brass stabs"></div>
+      <div><label>Anything else</label><input data-t="${i}" data-k="extra" value="${esc(s.cue)}" placeholder="siren rises"></div>
+    </div>
+    <div class="preview" id="tp${i}"></div></div>`).join('');
+  tagState.forEach((t,i) => tagPreview(i));
+  drawEnergy();
+}
+function tagLine(t){
+  const bits = [t.del, t.en, t.inst, t.extra].map(x => (x || '').trim()).filter(Boolean);
+  return '[' + t.name + (bits.length ? ': ' + bits.join(', ') : '') + ']';
+}
+function tagPreview(i){
+  const t = tagState[i];
+  let html = esc(tagLine(t));
+  const style = cur.style.toLowerCase();
+  const miss = allInst.filter(x => new RegExp('\\b' + x.toLowerCase() + '\\b').test((t.inst + ' ' + t.extra).toLowerCase()) && !style.includes(x.toLowerCase()));
+  if(miss.length && style) html += `<br><span class="small">${esc(miss.join(', '))} isn't in your style box. Add it there too, or Suno may skip it.</span>`;
+  $('tp' + i).innerHTML = html;
+}
+$('tagCards').addEventListener('input', e => { const i = e.target.dataset.t; if(i === undefined) return; tagState[+i][e.target.dataset.k] = e.target.value; tagPreview(+i); });
+$('tagApply').addEventListener('click', () => {
+  if(!tagState.length) return;
+  const lines = cur.lyrics.split('\n');
+  tagUndoText = cur.lyrics;
+  snapshot('Before the tag helper', true);
+  tagState.forEach(t => { lines[t.head] = tagLine(t); });
+  cur.lyrics = lines.join('\n'); $('lyr').value = cur.lyrics; changed();
+  $('tagMsg').textContent = 'Tags added. Only the [section] lines changed.';
+  $('tagUndo').hidden = false;
+  tagCards();
+});
+$('tagUndo').addEventListener('click', () => {
+  if(tagUndoText == null) return;
+  cur.lyrics = tagUndoText; $('lyr').value = cur.lyrics; tagUndoText = null; changed();
+  $('tagUndo').hidden = true; $('tagMsg').textContent = 'Put back the way it was.';
+  tagCards();
+});
+
+/* ---------- 6 suggestor ---------- */
+let sgScope = 'song', sgSel = {sec:-1, lines:new Set()}, sgHistory = [], sgLast = null, sgUndo = null, sgBusy = false, sgKey = '';
+function drawSuggest(){
+  const {lines, secs:ss} = parseSong(cur.lyrics);
+  document.querySelectorAll('[data-scope]').forEach(b => b.classList.toggle('on', b.dataset.scope === sgScope));
+  if(sgSel.sec >= ss.length) sgSel = {sec:-1, lines:new Set()};
+  const zoomed = sgScope === 'lines' && sgSel.sec >= 0;
+  $('zoomOut').hidden = !zoomed;
+  let html = '';
+  if(!cur.lyrics.trim()) html = '<p class="small">Nothing on your lyric sheet yet. Write something on the Write tab, or pick Whole song and ask for a first draft.</p>';
+  ss.forEach((s,i) => {
+    if(zoomed && i !== sgSel.sec) return;
+    const picked = sgScope !== 'song' && sgSel.sec === i;
+    if(s.head >= 0) html += `<button class="sghead${picked ? ' sel' : ''}" data-sec="${i}"><span>${esc(lines[s.head].trim())}</span><small>${zoomed ? '' : sgScope === 'lines' ? 'zoom in' : sgScope === 'section' ? 'pick' : ''}</small></button>`;
+    const shown = [...s.tags, ...s.sung].sort((a,b) => a-b);
+    shown.forEach(li => {
+      if(s.tags.includes(li)) html += `<div class="sgtag">${esc(lines[li].trim())}</div>`;
+      else if(zoomed) html += `<button class="sgline${sgSel.lines.has(li) ? ' sel' : ''}" data-line="${li}">${esc(lines[li])}</button>`;
+      else html += `<div class="sgline" style="cursor:default" data-sec-line="${i}">${esc(lines[li])}</div>`;
+    });
+  });
+  $('sgLeft').innerHTML = html;
+  $('sgTarget').textContent = targetLabel(ss);
+}
+function targetLabel(ss){
+  if(sgScope === 'song') return 'Suggesting for: the whole song';
+  if(sgSel.sec < 0) return sgScope === 'section' ? 'Click a section on the left.' : 'Click a section on the left to zoom in, then pick lines.';
+  const s = ss[sgSel.sec];
+  if(sgScope === 'section') return 'Suggesting for: ' + s.name;
+  if(!sgSel.lines.size) return 'Zoomed into ' + s.name + '. Click the lines you want help with.';
+  const nums = [...sgSel.lines].map(li => s.sung.indexOf(li) + 1).sort((a,b) => a-b);
+  return `Suggesting for: ${s.name}, line${nums.length > 1 ? 's' : ''} ${nums.join(', ')}`;
+}
+document.querySelectorAll('[data-scope]').forEach(b => b.addEventListener('click', () => {
+  sgScope = b.dataset.scope;
+  if(sgScope === 'song') sgSel = {sec:-1, lines:new Set()};
+  sgSel.lines = new Set();
+  drawSuggest();
+}));
+$('zoomOut').addEventListener('click', () => { sgSel = {sec:-1, lines:new Set()}; drawSuggest(); });
+$('sgLeft').addEventListener('click', e => {
+  const h = e.target.closest('[data-sec]'), l = e.target.closest('[data-line]'), sl = e.target.closest('[data-sec-line]');
+  if(l){ const li = +l.dataset.line; sgSel.lines.has(li) ? sgSel.lines.delete(li) : sgSel.lines.add(li); drawSuggest(); return; }
+  const pick = h ? +h.dataset.sec : sl ? +sl.dataset.secLine : null;
+  if(pick === null) return;
+  if(sgScope === 'song') sgScope = 'section';
+  sgSel = {sec:pick, lines:new Set()};
+  drawSuggest();
+});
+
+function sgTargetText(){
+  const {lines, secs:ss} = parseSong(cur.lyrics);
+  if(sgScope === 'song') return {kind:'song', text:cur.lyrics};
+  const s = ss[sgSel.sec];
+  if(!s) return null;
+  const start = s.head >= 0 ? s.head : s.sung[0];
+  if(sgScope === 'section') return {kind:'section', name:s.name, text:lines.slice(start, s.end).join('\n'), start, end:s.end};
+  const picked = [...sgSel.lines].sort((a,b) => a-b);
+  if(!picked.length) return null;
+  return {kind:'lines', name:s.name, picked, text:picked.map(li => lines[li]).join('\n'), section:lines.slice(start, s.end).join('\n')};
+}
+
+// mark what changed in red. simple LCS, songs are small so it's fine
+function lcsPairs(a, b){
+  const n = a.length, m = b.length;
+  const d = Array.from({length:n+1}, () => new Array(m+1).fill(0));
+  for(let i = n-1; i >= 0; i--) for(let j = m-1; j >= 0; j--)
+    d[i][j] = a[i] === b[j] ? d[i+1][j+1] + 1 : Math.max(d[i+1][j], d[i][j+1]);
+  const out = []; let i = 0, j = 0;
+  while(i < n && j < m){
+    if(a[i] === b[j]){ out.push([i,j]); i++; j++; }
+    else if(d[i+1][j] >= d[i][j+1]) i++; else j++;
+  }
+  return out;
+}
+function wordDiff(oldLine, newLine){
+  const norm = w => w.toLowerCase().replace(/[^a-z0-9']/g,'');
+  const ow = oldLine.split(/\s+/).filter(Boolean).map(norm);
+  const parts = newLine.split(/(\s+)/);
+  const words = parts.filter((p,i) => i % 2 === 0);
+  const keep = new Set(lcsPairs(ow, words.map(norm)).map(p => p[1]));
+  let wi = 0;
+  return parts.map((p,i) => {
+    if(i % 2) return p;
+    const html = esc(p);
+    return keep.has(wi++) || !p ? html : '<span class="chg">' + html + '</span>';
+  }).join('');
+}
+function diffHtml(oldText, newText){
+  const ol = oldText.split('\n'), nl = newText.split('\n');
+  const key = s => s.trim().toLowerCase();
+  const pairs = lcsPairs(ol.map(key), nl.map(key));
+  pairs.push([ol.length, nl.length]);
+  const out = [];
+  let oi = 0, ni = 0;
+  pairs.forEach(([a,b]) => {
+    // lines between matches: pair them up in order and diff the words
+    for(let k = 0; ni + k < b; k++){
+      const line = nl[ni + k];
+      if(!line.trim()) out.push('');
+      else if(oi + k < a) out.push(wordDiff(ol[oi + k], line));
+      else out.push('<span class="chg">' + esc(line) + '</span>');
+    }
+    if(b < nl.length) out.push(esc(nl[b]));
+    oi = a + 1; ni = b + 1;
+  });
+  return out.join('\n');
+}
+
+async function suggest(refresh){
+  if(sgBusy) return;
+  const t = sgTargetText();
+  if(!t){ $('sgTarget').textContent = sgScope === 'section' ? 'Pick a section on the left first.' : 'Zoom into a section and pick at least one line first.'; return; }
+  const key = sgScope + '|' + t.text;
+  if(key !== sgKey){ sgHistory = []; sgKey = key; }
+  if(!refresh) sgHistory = [];
+  const sample = window.claude && claude.use ? await claude.use('sample') : null;
+  if(!sample){ $('sgOut').textContent = 'Suggestions only work when this page is opened inside Claude.'; return; }
+  sgBusy = true; $('sgGo').disabled = true; $('sgRefresh').disabled = true; $('sgUse').disabled = true;
+  $('sgOut').textContent = 'Writing a suggestion...'; $('sgWhy').hidden = true;
+  const hint = $('sgHint').value.trim();
+  const passJobs = {
+    story: 'This is a STORY PASS only. Make sure each section does one job and moves the story forward, verse 2 goes somewhere new, the point of view, tense and "you" stay clear, and lines connect like someone telling what happened. Leave the images, words and rhymes as close to the original as you can.',
+    image: 'This is an IMAGE PASS only. Swap vague or abstract lines for real things you can see, hear, smell or touch from this song\'s world, and make any comparison fresh and earned (verb metaphors first, no mixed images, one or two per section). Keep the story, structure and rhyme scheme.',
+    words: 'This is a WORD PASS only. Remove cliches, worn phrases, AI-sounding words, old-timey words, filler and backwards word order. Use everyday words the singer would actually say. Keep the story, images and structure.',
+    sound: 'This is a SOUND PASS only. Fix stresses so meaning words land on strong beats and held notes, trim lines that are too long for the tempo, vary line lengths, and end hook lines on open vowels. Change as few words as you can.',
+    rhyme: 'This is a RHYME PASS, the last pass. Freshen worn rhymes using near rhymes, assonance or consonance. Perfect rhymes in the chorus, looser ones elsewhere. Never bend the meaning or the word order to reach a rhyme, and never make a line weaker for a rhyme. Change as few words as you can.'
+  };
+  const pass = passJobs[$('sgPass').value] || '';
+  let job = '';
+  if(t.kind === 'song') job = cur.lyrics.trim() ? 'Suggest a reworked version of the WHOLE song: lyrics and [meta tags]. Return the complete song.' : 'Write a first draft of the whole song with [section] and [meta tags], based on the style and notes.';
+  if(t.kind === 'section') job = `Suggest a new version of the "${t.name}" section only, lyrics and its [meta tags]. Start with its section tag line, like [${t.name}: ...]. Return only that section.\n\nTHE SECTION NOW:\n${t.text}`;
+  if(t.kind === 'lines') job = `Suggest replacements for ${t.picked.length} line(s) inside "${t.name}". Return exactly ${t.picked.length} line(s), one per line, no tags, no numbering. Keep about the same syllable count as each line you replace, and make them fit the lines around them.\n\nTHE WHOLE SECTION FOR CONTEXT:\n${t.section}\n\nTHE LINES TO REPLACE:\n${t.text}`;
+  const prompt = `You are a hit songwriter and producer helping with a song for Suno v6. The writer clicked a Suggestor button because they want a fresh idea.\n\n${houseRules.replace('- The writer\'s own lyrics are theirs. Never change, add or remove their words unless they clearly ask you to.', '- The writer asked for this suggestion, so you may rewrite the part they picked. Keep the song\'s story, point of view and voice.')}\n\n${songContext()}\n\nJOB:\n${job}${pass ? '\n\n' + pass : ''}\n\n${hint ? 'WHAT THE WRITER WANTS: ' + hint + '\n\n' : 'The writer left no notes, so make the call yourself: what would make this part hit harder?\n\n'}${sgHistory.length ? 'They already saw these suggestions and want something COMPLETELY DIFFERENT: a new angle, new images, new rhymes, not a small edit:\n---\n' + sgHistory.join('\n---\n') + '\n---\n\n' : ''}Answer with JSON only, no other text: {"lyrics": "the suggested text, using \\n for new lines", "why": "one or two short plain sentences on what you changed and why, high school reading level"}`;
+  try{
+    const r = await sample(prompt, {modelTier:'default', cache:false});
+    let out = null;
+    const m = (r.text || '').match(/\{[\s\S]*\}/);
+    if(m){ try{ out = JSON.parse(m[0]); }catch(e){} }
+    if(!out || typeof out.lyrics !== 'string') out = {lyrics:(r.text || '').trim(), why:''};
+    sgLast = {...t, lyrics:out.lyrics.replace(/\s+$/,''), why:out.why || ''};
+    sgHistory.push(sgLast.lyrics);
+    $('sgOut').innerHTML = diffHtml(t.text, sgLast.lyrics) + '<p class="small" style="margin:12px 0 0">Red = new or changed words and tags.</p>';
+    $('sgWhy').textContent = sgLast.why; $('sgWhy').hidden = !sgLast.why;
+    $('sgUse').disabled = false; $('sgCopy').disabled = false;
+  }catch(e){
+    $('sgOut').textContent = e && e.code === 'rate_limited' ? 'Too many requests too fast. Wait a minute and try again.' : e && e.code === 'not_granted' ? "Suggestions aren't allowed on this page right now." : "Couldn't get a suggestion. Try again.";
+  }
+  sgBusy = false; $('sgGo').disabled = false; $('sgRefresh').disabled = !sgHistory.length;
+}
+$('sgGo').addEventListener('click', () => suggest(false));
+$('sgRefresh').addEventListener('click', () => suggest(true));
+$('sgCopy').addEventListener('click', e => { if(sgLast) copyText(sgLast.lyrics, e.target); });
+$('sgUse').addEventListener('click', () => {
+  if(!sgLast) return;
+  const now = sgTargetText();
+  if(!now || now.text !== sgLast.text){ $('sgTarget').textContent = 'Your lyrics changed since this suggestion. Click Suggest again.'; return; }
+  sgUndo = cur.lyrics;
+  snapshot('Before a Suggestor change', true);
+  const lines = cur.lyrics.split('\n');
+  const neu = sgLast.lyrics.split('\n');
+  if(sgLast.kind === 'song') cur.lyrics = sgLast.lyrics;
+  else if(sgLast.kind === 'section'){ lines.splice(sgLast.start, sgLast.end - sgLast.start, ...neu); cur.lyrics = lines.join('\n'); }
+  else {
+    const p = sgLast.picked;
+    const clean = neu.filter(x => x.trim());
+    if(clean.length === p.length) p.forEach((li,i) => lines[li] = clean[i]);
+    else lines.splice(p[0], p[p.length-1] - p[0] + 1, ...clean);
+    cur.lyrics = lines.join('\n');
+  }
+  $('lyr').value = cur.lyrics; changed();
+  sgSel.lines = new Set(); sgLast = null; sgKey = '';
+  $('sgUse').disabled = true; $('sgUndo').hidden = false;
+  $('sgOut').textContent = 'Done. The suggestion is on your lyric sheet.';
+  drawSuggest();
+});
+$('sgUndo').addEventListener('click', () => {
+  if(sgUndo == null) return;
+  cur.lyrics = sgUndo; sgUndo = null; $('lyr').value = cur.lyrics; changed();
+  $('sgUndo').hidden = true; $('sgOut').textContent = 'Put back the way it was.';
+  drawSuggest();
+});
+
+/* ---------- 7 checks ---------- */
+const feelWords = ['epic','emotional','beautiful','amazing','perfect','vibes','vibey','awesome','incredible'];
+const clashes = [
+  [/\bdry\b/, /\b(reverb|cathedral|hall|echo|wet|cavernous|dungeon)\b/, 'a dry vocal', 'reverb'],
+  [/\bfemale\b/, /\bmale\b/, 'a female voice', 'a male voice'],
+  [/(?<!fe)\bmale\b/, /\bfemale\b/, 'a male voice', 'a female voice'],
+  [/\bacoustic\b/, /\b(808|edm|synth|dubstep|electronic)\b/, 'an acoustic sound', 'electronic sounds'],
+  [/\b(soft|gentle|calm|tender)\b/, /\b(scream|screamed|growl|growled)\b/, 'a soft feel', 'screaming'],
+  [/\b(slow|ballad)\b/, /\b(double-time|fast)\b/, 'a slow song', 'a fast part'],
+  [/\bno drums\b|\bbeatless\b|\bno beat\b/, /\b(drums|kick|beat drops|full band)\b/, 'no drums', 'drums']
+];
+const instWords = ['guitar','piano','synth','strings','violin','cello','brass','trumpet','sax','saxophone','choir','organ','banjo','fiddle','flute','harp','accordion','harmonica','mandolin','horns','orchestra','music box','bells','siren','sitar','bagpipes','vocoder','talk box','whip','chains'];
+function styleCheck(){
+  const st = cur.style, s = st.toLowerCase();
+  const {lines, secs:ss} = parseSong(cur.lyrics);
+  const out = [];
+  const bad = t => out.push({c:'bad', t}), warn = t => out.push({c:'', t});
+  if(!st.trim()) warn('Your style box is empty. Write one on the Style tab so this check has something to compare.');
+  if(st.length > 900) bad(`Style box is ${st.length} characters. The hard limit is 900.`);
+  if(/^\s*[A-Z]{3,}\s*:/m.test(st)) warn('Your style box has labels like "IDENTITY:". We dropped those. Write plain sentences instead, which saves about 60 characters.');
+  if(/\(/.test(st)) bad('Parentheses in the style box. Take them out and write it as a plain sentence.');
+  const neg = st.match(/\b(no|without|avoid)\s+[a-z][a-z\- ]{2,20}/gi);
+  if(neg) bad(`"${neg.slice(0,3).join('", "')}" in the style box. Negatives belong in the Exclude box as plain items.`);
+  if(/\b(in the style of|sounds like|similar to)\b/i.test(st)) bad('Your style box points to another artist. Never use artist names. Describe the sound instead.');
+  const fw = feelWords.filter(w => new RegExp('\\b' + w + '\\b','i').test(st));
+  if(fw.length) warn(`"${fw.join('", "')}" gives Suno nothing to play. Swap it for a sound you can hear.`);
+  if(cur.set.inst && /\[[^\]]*\b(sung|belt|rap|vocal|whisper|chant)/i.test(cur.lyrics)) bad('Instrumental is ticked in settings, but your tags ask for singing.');
+
+  // style vs tags
+  const missAll = {};
+  ss.forEach(sec => {
+    const tagText = [sec.head, ...sec.tags].filter(i => i >= 0).map(i => lines[i]).join(' ').toLowerCase();
+    if(!tagText) return;
+    clashes.forEach(([inStyle, inTag, a, b]) => {
+      if(inStyle.test(s) && inTag.test(tagText) && !inTag.test(s)) warn(`Your style asks for ${a}, but the tag in [${sec.name}] asks for ${b}. Suno may blur them or pick one. Fine if you want the change in just that part, otherwise make them match.`);
+    });
+    const missing = instWords.filter(w => new RegExp('\\b' + w).test(tagText) && !s.includes(w));
+    if(st) missing.forEach(w => (missAll[w] = missAll[w] || []).push(sec.name));
+    [sec.head, ...sec.tags].filter(i => i >= 0).forEach(i => {
+      const words = lines[i].replace(/[\[\]]/g,' ').trim().split(/\s+/).length;
+      if(words > 18) warn(`The tag on [${sec.name}] is ${words} words long. Long tags can get sung. Try keeping it under about 15 words.`);
+    });
+  });
+  for(const w in missAll) warn(`Your tags ask for ${w} (in ${missAll[w].map(n => '[' + n + ']').join(', ')}), but your style box never mentions it. Add it to the style, or Suno may ignore those tags.`);
+  // exclude vs everything
+  exItems().forEach(x => {
+    const re = new RegExp('\\b' + x.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '\\b');
+    if(re.test(s)) bad(`"${x}" is in both your Exclude box and your style box. Suno gets mixed signals.`);
+    else if(re.test(allTags())) bad(`"${x}" is excluded, but a tag asks for it.`);
+  });
+  if(!out.length && st.trim()) out.push({c:'good', t:'Style, tags and Exclude agree with each other. Nothing likely to confuse Suno.'});
+  $('scheck').innerHTML = out.map(o => `<div class="flag ${o.c}">${esc(o.t)}</div>`).join('');
+}
+
+/* feel check, from file 03 */
+const wornPairs = [['fire','desire'],['heart','apart'],['heart','start'],['pain','rain'],['night','light'],['soul','whole'],['love','above'],['eyes','lies'],['tears','years'],['fly','sky'],['forever','together'],['cry','goodbye'],['true','you'],['me','free'],['day','away'],['alone','stone'],['high','sky'],['dream','seem']];
+const openers = ['here i am','in the dark of night','in the dead of night','once upon a time'];
+const vague = ['things','something','everything','feelings','stuff'];
+const generic = ['good','bad','sad','big','small','walking','sitting','food','shirt','shoes','dress','smile'];
+const stop = new Set('the a an and but or of to in on at for with from by as than that if is are was were be been it its i im i\'m me my you your yeah oh ooh na la we our they them he she his her this so just like all now no not dont don\'t can cant can\'t will got get up down out what when who where how there here one'.split(' '));
+const wornPhrases = ['break my heart','broke my heart','heart of stone','heart of gold','cold as ice','tears like rain','like a bird','on top of the world','a million miles','end of the road','set me free','take my breath away','rise above','thick and thin','meant to be','rest is history','heart on my sleeve','light at the end'];
+const aiTropes = ['neon','ember','embers','shimmer','shimmering','glimmer','flicker','flickering','tapestry','symphony','kaleidoscope','labyrinth','odyssey','serenade','velvet','ethereal','celestial','crystalline','luminous','radiant','echoes of','whispers of','shadows of','in the silence','lost in the moment','dancing in the rain','chasing dreams','stars align','written in the stars','fading away','shattered','rise from the ashes','ignite','unbreakable','journey','destiny','embrace','unleash','soar','eternal','infinite','boundless'];
+const archaic = ['thee','thou','thy','thine',"'tis",'tis',"o'er",'ere','nigh','alas','behold','whilst','hath','doth'];
+const humanList = [['hum','Hum: the chorus sticks after one listen, even with no music.'],['caption','Caption: there\'s at least one line someone would post.'],['clip','Clip: the best 15 seconds work on their own.'],['stranger','Stranger: it makes sense to someone who doesn\'t know the backstory.'],['aloud','Read it out loud: no tongue twisters, and the stresses land on the beat.'],['weird','One or two things are weird and yours.'],['figures','Every comparison earns its place, fits the singer\'s world, and no images get mixed.'],['flow','Read each verse out loud like you\'re telling a friend. It sounds like talking, and verse 2 goes somewhere new.']];
+function feelCheck(){
+  const {lines, secs:ss} = parseSong(cur.lyrics);
+  const out = [];
+  const say = (c,t) => { if(!out.some(o => o.t === t)) out.push({c,t}); };
+  const lastWord = i => (lines[i].replace(/\(.*?\)/g,'').toLowerCase().match(/[a-z']+(?=[^a-z']*$)/) || [''])[0];
+  const h = cur.heart || {};
+  if(!(h.premise || '').trim()) say('', 'Finish the sentence "This is the song for when..." on the Heart of the song page. If you can\'t, the song doesn\'t have a clear point yet.');
+  ss.forEach(sec => {
+    if(!sec.sung.length) return;
+    const isChorus = /chorus|hook/i.test(sec.name) && !/pre|post/i.test(sec.name);
+    const isVerse = /verse/i.test(sec.name);
+    // worn rhyme pairs
+    const ends = new Set(sec.sung.map(lastWord));
+    wornPairs.forEach(([a,b]) => { if(ends.has(a) && ends.has(b)) say('', `[${sec.name}] rhymes "${a}" with "${b}". That pair is worn out. Twist it or find a fresher rhyme.`); });
+    // openers
+    const first = lines[sec.sung[0]].trim().toLowerCase();
+    openers.forEach(o => { if(first.startsWith(o)) say('bad', `[${sec.name}] opens with "${o}". That's a cliche opener. Start with your strongest line instead.`); });
+    const vagueHit = new Set(), genHit = new Set(), counts = {};
+    sec.sung.forEach(i => {
+      const l = lines[i].replace(/\(.*?\)/g,'').toLowerCase();
+      const words = l.match(/[a-z']+/g) || [];
+      words.forEach(w => { if(vague.includes(w)) vagueHit.add(w); if(generic.includes(w)) genHit.add(w); });
+      new Set(words).forEach(w => { if(!stop.has(w) && w.length > 3) counts[w] = (counts[w] || 0) + 1; });
+      if(/\b(i|i'm|im)\s+(feel|felt|am|was|'m)?\s*(so\s+|really\s+)?(sad|lonely|lost|broken|empty|hurt|happy|bad|alone|scared|angry)\b/.test(l))
+        say('', `"${lines[i].trim()}" tells the feeling. Show it with something we can picture instead.`);
+    });
+    if(vagueHit.size) say('', `[${sec.name}] uses vague words (${[...vagueHit].join(', ')}). Put a real detail there.`);
+    if(genHit.size) say('', `[${sec.name}] uses generic words (${[...genHit].join(', ')}). Try a stronger verb or a sharper word.`);
+    if(isVerse){
+      const rep = Object.keys(counts).filter(w => counts[w] > 1 && !(h.hook || cur.title || '').toLowerCase().includes(w));
+      if(rep.length) say('', `[${sec.name}] repeats "${rep.slice(0,3).join('", "')}" on different lines. In a verse that's often a placeholder. Swap one for something more specific.`);
+    }
+    if(isChorus){
+      const hook = (h.hook || cur.title || '').replace(/\(.*?\)/g,'').toLowerCase().replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim();
+      if(hook && hook !== 'untitled song' && hook !== 'sample song'){
+        const firstL = lines[sec.sung[0]].toLowerCase(), lastL = lines[sec.sung[sec.sung.length-1]].toLowerCase();
+        if(!firstL.includes(hook) && !lastL.includes(hook)) say('', `The hook "${h.hook || cur.title}" isn't in the first or last line of [${sec.name}]. The title is the hook.`);
+      }
+      if(sec.sung.length > 6) say('', `[${sec.name}] has ${sec.sung.length} lines. Choruses of 2-4 lines land hardest. One idea, fewest words.`);
+    }
+  });
+  // file 03b checks: figures, tropes, plain talk, natural verses
+  const dial = ((h.dialect || '') + ' ' + cur.style).toLowerCase();
+  const sungText = idxs => idxs.map(i => lines[i].replace(/\(.*?\)/g,'')).join('\n').toLowerCase();
+  const verses = [];
+  ss.forEach(sec => {
+    if(!sec.sung.length) return;
+    const txt = sungText(sec.sung);
+    const isVerse = /verse/i.test(sec.name);
+    if(isVerse) verses.push({name:sec.name, txt});
+    const worn = wornPhrases.filter(w => txt.includes(w));
+    if(worn.length) say('', `[${sec.name}] uses worn-out phrases: "${worn.join('", "')}". Rewrite it, or twist it so it surprises.`);
+    const tropes = aiTropes.filter(w => new RegExp('\\b' + w + '\\b').test(txt));
+    if(tropes.length >= 2 || (tropes.length && isVerse)) say(tropes.length >= 2 ? 'bad' : '', `[${sec.name}] has AI-sounding words: ${tropes.join(', ')}. Swap them for a specific thing from this song's world.`);
+    const likes = (txt.match(/\blike (a|an|the|my|your|some)\b|\bas \w+ as\b/g) || []).length;
+    if(likes >= 3) say('', `[${sec.name}] stacks ${likes} "like" or "as" comparisons. A little goes a long way. Keep the best one or two.`);
+    if(!/old|archaic|hymn|medieval|shakespeare|fantasy/.test(dial)){
+      const old = archaic.filter(w => new RegExp("(^|[^a-z'])" + w + "($|[^a-z'])").test(txt));
+      if(old.length) say('', `[${sec.name}] uses old-timey words (${old.join(', ')}). Use everyday words unless you're going for that on purpose.`);
+    }
+    sec.sung.forEach(i => {
+      const l = lines[i].replace(/\(.*?\)/g,'').trim();
+      const ll = l.toLowerCase();
+      if(/\b(i|you|we|they|he|she)\s+(do|did|does)\s+(believe|recall|know|love|feel|want|need|say|see|remember|wish|hope|miss)\b/.test(ll)) say('', `"${l}" uses "do" as filler. Say it the way you'd talk.`);
+      if(/\b(the|my|your|this|our|her|his) [a-z']+ so [a-z']+[.,!?…]*$/.test(ll)) say('', `"${l}" looks bent to reach a rhyme (backwards word order). Say it the normal way, even if the rhyme goes.`);
+    });
+    if(isVerse && /\b(yeah,? yeah|oh,? oh|ooh,? ooh)\b/.test(txt)) say('', `[${sec.name}] pads the verse with "yeah yeah" or "oh oh". Save those for hooks and chants.`);
+    if(sec.sung.length >= 4){
+      const starts = {};
+      sec.sung.forEach(i => { const w = (lines[i].trim().toLowerCase().match(/^[a-z']+/) || [''])[0]; if(w) starts[w] = (starts[w] || 0) + 1; });
+      const top = Object.keys(starts).find(w => starts[w] >= 3 && starts[w] >= sec.sung.length - 1);
+      if(top && isVerse) say('', `In [${sec.name}], ${starts[top]} lines start with "${top}". Unless that's on purpose, vary how the lines start.`);
+      if(isVerse){
+        const counts = sec.sung.map(i => sylLine(lines[i].replace(/\(.*?\)/g,'')));
+        if(Math.max(...counts) - Math.min(...counts) <= 1) say('', `Every line in [${sec.name}] is about ${counts[0]} syllables. Same length every line sounds robotic. Let one run long and one land short.`);
+      }
+    }
+  });
+  // verse 2 saying the same thing as verse 1
+  const content = s => new Set((s.match(/[a-z']+/g) || []).filter(w => w.length > 3 && !stop.has(w)));
+  for(let a = 1; a < verses.length; a++){
+    const A = content(verses[0].txt), B = content(verses[a].txt);
+    if(B.size < 4) continue;
+    const same = [...B].filter(w => A.has(w)).length / B.size;
+    if(same > 0.45) say('', `[${verses[a].name}] reuses a lot of [${verses[0].name}]'s words. Verse ${a+1} should move the story: what happened next, what got worse, what they said back.`);
+  }
+  // timing, D5
+  check();
+  const tm = timing();
+  let t = 0, firstChorus = null, chorusN = 0, after2 = [];
+  lastSections.forEach(s => {
+    const isC = /chorus|hook/i.test(s.name) && !/pre|post/i.test(s.name);
+    if(isC){ chorusN++; if(firstChorus === null) firstChorus = t; }
+    else if(chorusN >= 2) after2.push(s.name);
+    t += s.bars * tm.barSec;
+  });
+  if(firstChorus !== null && firstChorus > 70) say('', `The first chorus starts around ${fmt(firstChorus)}. Get there by about 1:00, sooner for a viral clip.`);
+  if(chorusN === 0 && lastSections.length) say('', 'No [Chorus] or [Hook] section found. The hook needs a home.');
+  if(chorusN >= 2 && !after2.some(n => /bridge|break|instrumental|solo|drop|interlude|verse 3/i.test(n))) say('', 'Nothing new happens after the second chorus. Add a bridge, breakdown, instrumental or a different third verse.');
+  if(chorusN > 4) say('', `The chorus shows up ${chorusN} times. More than about 3 can feel padded.`);
+  if(t > 255) say('', `The song runs about ${fmt(t)}. Most hits stay at 4:15 or less.`);
+  if(!out.length) out.push({c:'good', t:'No feel problems found. Now check the list below and trust your ears.'});
+  $('fcheck').innerHTML = out.map(o => `<div class="flag ${o.c}">${esc(o.t)}</div>`).join('');
+  $('humanChecks').innerHTML = humanList.map(([k,txt]) => `<label><input type="checkbox" data-hc="${k}"${cur.checks[k] ? ' checked' : ''}> ${esc(txt)}</label>`).join('');
+}
+$('humanChecks').addEventListener('change', e => { const k = e.target.dataset.hc; if(k){ cur.checks[k] = e.target.checked; changed(); } });
+
+// rhyme data
+// the dictionary comes in pieces: words/<letter>.txt for looking words up, rhymes/<vowel>.txt for finding rhymes.
+// older copies have one big rhymes.txt, so fall back to that if the pieces aren't there.
+const dict = new Map();
+const perfMap = new Map(), multiMap = new Map(), tripleMap = new Map(), nearMap = new Map();
+const isV = c => /[A-Oa-o]/.test(c);
+let dictMode = 'split';          // 'split', 'single' (one rhymes.txt) or 'none'
+const gotFile = {};
+function keysFor(tail){
+  let start = -1;
+  for(let i = tail.length-1; i >= 0; i--) if(/[A-O]/.test(tail[i])){ start = i; break; }
+  if(start < 0) for(let i = tail.length-1; i >= 0; i--) if(isV(tail[i])){ start = i; break; }
+  if(start < 0) return null;
+  const perf = tail.slice(start).replace(/[a-o]/g, c => c.toUpperCase());
+  const near = [...perf].filter(isV).join('');
+  // two and three syllable rhymes: add the vowel sounds just before the rhyme
+  let multi = '', triple = '', pre = '', n = 0;
+  for(let i = start-1; i >= 0; i--) if(isV(tail[i])){
+    pre = tail[i].toUpperCase() + pre; n++;
+    if(n === 1) multi = pre + perf;
+    if(n === 2){ triple = pre + perf; break; }
+  }
+  return {perf, near, multi, triple};
+}
+function addTo(map, key, w){ if(!key) return; if(!map.has(key)) map.set(key, []); map.get(key).push(w); }
+function loadRhymes(text, withRhymes){
+  text.split(' ').forEach((e,i) => {
+    const m = e.match(/^([a-z']+)(\d)(.+)$/);
+    if(!m) return;
+    const k = keysFor(m[3]);
+    if(!k) return;
+    const w = m[1].replace(/'/g,'');
+    if(!dict.has(w)) dict.set(w, {word:m[1], s:+m[2], i, ...k});
+    if(withRhymes !== false){ addTo(perfMap, k.perf, m[1]); addTo(nearMap, k.near, m[1]); addTo(multiMap, k.multi, m[1]); addTo(tripleMap, k.triple, m[1]); }
+  });
+}
+function getText(path){
+  if(!gotFile[path]) gotFile[path] = fetch(path).then(r => { if(!r.ok) throw new Error('missing'); return r.text(); });
+  return gotFile[path];
+}
+let singleLoad = null;
+function useSingleFile(){
+  if(!singleLoad) singleLoad = getText('rhymes.txt').then(t => { dictMode = 'single'; loadRhymes(t, true); applyMyWords(); })
+    .catch(() => { dictMode = 'none'; });
+  return singleLoad;
+}
+const lettersDone = new Set(), vowelsDone = new Set();
+async function ensureLetters(letters){
+  if(dictMode !== 'split') return useSingleFile();
+  const need = [...new Set(letters)].filter(l => /[a-z]/.test(l) && !lettersDone.has(l));
+  if(!need.length) return;
+  try{
+    await Promise.all(need.map(l => getText('words/' + l + '.txt').then(t => { if(!lettersDone.has(l)){ loadRhymes(t, false); lettersDone.add(l); } })));
+    applyMyWords();
+  }catch(e){
+    if(!lettersDone.size) return useSingleFile();   // no pieces at all, so this is an older copy
+    need.forEach(l => lettersDone.add(l));           // one letter file missing, live with it
+  }
+}
+async function ensureVowel(v){
+  if(dictMode !== 'split' || !v || vowelsDone.has(v)) return;
+  try{ const t = await getText('rhymes/' + v + '.txt'); if(!vowelsDone.has(v)){ loadRhymes(t, true); vowelsDone.add(v); applyMyWords(); } }
+  catch(e){ vowelsDone.add(v); }
+}
+function lettersIn(text){ return (text.toLowerCase().match(/\b[a-z]/g) || []); }
+function syl(w){
+  w = w.toLowerCase().replace(/[^a-z]/g,'');
+  if(!w) return 0;
+  if(dict.has(w)) return dict.get(w).s;
+  if(w.length <= 3) return 1;
+  w = w.replace(/(?:[^laeiouy]es|[^laeiouy]ed|[^laeiouy]e)$/,'').replace(/^y/,'');
+  const m = w.match(/[aeiouy]{1,2}/g);
+  return m ? m.length : 1;
+}
+function sylLine(t){ return t.split(/\s+/).reduce((n,w) => n + (/\d/.test(w) ? w.replace(/\D/g,'').length : syl(w)), 0); }
+function rhymeKey(t){
+  const w = (t.replace(/\(.*?\)/g,'').trim().toLowerCase().match(/[a-z']+(?=[^a-z']*$)/) || [''])[0].replace(/'/g,'');
+  if(dict.has(w)){ const d = dict.get(w); return {key:d.perf, near:d.near}; }
+  const m = w.match(/[aeiouy]+[^aeiouy]*$/);
+  const k = m ? m[0] : w;
+  return {key:k, near:k};
+}
+
+const weakEnd = ['the','a','an','of','to','and','but','or','in','on','at','for','with','from','by','as','than','that','if'];
+const cueWords = /\b(solo|intro|outro|verse|chorus|bridge|build|drop|fade|instrumental|whisper|whispered|spoken|guitar|piano|drums|beat|break|silence|scream|harmony)\b/i;
+const instBars = [[/drop/i,16],[/intro/i,8],[/outro/i,8],[/build/i,8],[/breakdown/i,8],[/break/i,4],[/solo/i,8],[/interlude/i,8],[/instrumental/i,8]];
+function guessBars(name, n, tm){
+  if(/^end$/i.test(name)) return 0;
+  if(n > 0) return n * tm.perLine;
+  for(const [re,b] of instBars) if(re.test(name)) return b;
+  return 4;
+}
+let lastSections = [];
+let checkWait = false;
+function check(){
+  if(!cur) return;
+  if(dictMode === 'split' && !checkWait){
+    const need = lettersIn(cur.lyrics).filter(l => !lettersDone.has(l));
+    if(need.length){ checkWait = true; ensureLetters(need).then(() => { checkWait = false; check(); if(!$('v-check').hidden){ feelCheck(); } }); }
+  }
+  const tm = timing();
+  const {lines, secs:ss} = parseSong(cur.lyrics);
+  let html = '', flags = 0, sung = 0;
+  const sections = [];
+  ss.forEach(sec => {
+    const bars = guessBars(sec.name, sec.sung.length, tm);
+    if(bars && sec.head >= 0) sections.push({name:sec.name, bars});
+    const isChorus = /chorus|hook|chant/i.test(sec.name);
+    const rows = [];
+    // odd one-word tags that aren't sections can get sung
+    sec.tags.forEach(i => {
+      const inside = lines[i].trim().slice(1,-1).trim();
+      if(inside && !/\s/.test(inside) && !sectionRe.test(inside) && !/^(end|fade|silence|break|pause)$/i.test(inside)){
+        rows.push(`<div class="lrow"><span class="n hot">!</span><span><span class="cue">[${esc(inside)}]</span><span class="pen">One-word tag that isn't a section name. Suno may sing it. Use a few words, like [beat drops out completely].</span></span><span></span></div>`);
+        flags++;
+      }
+    });
+    const keysSeen = {}, nears = {}, letters = 'ABCDEFGH';
+    let pat = '', nl = 0, total = 0;
+    sec.sung.forEach(i => {
+      const t = lines[i].trim();
+      const clean = t.replace(/\(.*?\)/g,'');
+      const words = clean.split(/\s+/).filter(Boolean);
+      const s = sylLine(clean);
+      total += s;
+      const notes = [];
+      const range = isChorus ? tm.chorus : tm.verse;
+      if(s > range[1]) notes.push(`${s} syllables. At this tempo ${isChorus ? 'a chorus' : 'a verse'} line fits about ${range[0]}-${range[1]}. Suno will probably rush it.`);
+      if(words.length > 10) notes.push(`${words.length} words. Keep lines under about 10 words.`);
+      const last = (words[words.length-1] || '').toLowerCase().replace(/[^a-z']/g,'');
+      if(weakEnd.includes(last)) notes.push(`Ends on "${last}". Put a meaning word on the last beat.`);
+      if(/[a-z]{2,}er$/.test(last)) notes.push(`Ends on an "-er" sound ("${last}"). It can get swallowed when held.`);
+      (t.match(/\((.*?)\)/g) || []).forEach(p => { if(cueWords.test(p)) notes.push(`${p} looks like a direction. Parentheses get sung. Use [square brackets].`); });
+      if(/\b(1|one)\s*,\s*(2|two)\s*,\s*(3|three)\b/i.test(t)) notes.push('Count-ins like "1, 2, 3" get garbled.');
+      if(/\b[A-Z](?:-[A-Z]){2,}\b/.test(t)) notes.push('Spelled-out letters often get garbled. Spell it by sound or skip it.');
+      const r = rhymeKey(t);
+      let letter;
+      if(r.key in keysSeen) letter = keysSeen[r.key];
+      else if(r.near in nears){ letter = nears[r.near] + '*'; keysSeen[r.key] = nears[r.near]; }
+      else { const L = letters[nl++] || '?'; keysSeen[r.key] = L; nears[r.near] = L; letter = L; }
+      pat += letter;
+      flags += notes.length; sung++;
+      rows.push(`<div class="lrow"><span class="n${notes.length ? ' hot' : ''}">${s}</span><span>${esc(t)}${notes.map(n => `<span class="pen">${esc(n)}</span>`).join('')}</span><span class="rh">${letter}</span></div>`);
+    });
+    const info = sec.sung.length ? `${sec.sung.length} lines, about ${Math.round(total/sec.sung.length)} syllables each, rhyme ${pat}, about ${bars} bars (${fmt(bars*tm.barSec)})` : bars ? `no words, about ${bars} bars (${fmt(bars*tm.barSec)})` : '';
+    html += `<div class="sec"><span>${esc(sec.name)}</span><em>${info}</em></div>`;
+    if(sec.cue) html += `<div class="cue">${esc(sec.cue)}</div>`;
+    html += rows.join('');
+  });
+  lastSections = sections;
+  const totalSec = sections.reduce((a,s) => a + s.bars*tm.barSec, 0);
+  const target = parseT($('target').value);
+  const diff = target - totalSec;
+  const gapTxt = !target ? '' : Math.abs(diff) < 10 ? 'about on target' : diff > 0 ? `${fmt(diff)} short` : `${fmt(-diff)} over`;
+  $('sheet').innerHTML = html || '<p class="small">Your lyric sheet is empty. Write on the Write tab.</p>';
+  if(html && !flags) $('sheet').innerHTML += '<p class="clean">No red-pen notes. Now go listen.</p>';
+  $('stats').innerHTML =
+    `<div class="stat"><b>${fmt(totalSec)}</b><span>estimated length${gapTxt ? ', ' + gapTxt : ''}</span></div>` +
+    `<div class="stat"><b style="color:${flags ? 'var(--pen)' : 'var(--fine)'}">${flags}</b><span>red-pen notes</span></div>` +
+    `<div class="stat"><b>${sung}</b><span>sung lines</span></div>` +
+    `<div class="stat"><b>${cur.lyrics.length}</b><span>of 5,000 characters</span></div>`;
+  $('targets').innerHTML =
+    `<p><b>At this tempo</b> one sung line takes about ${tm.perLine} bar${tm.perLine > 1 ? 's' : ''} (${tm.lineSec.toFixed(1)} sec).</p>` +
+    `<p>Verse lines: about ${tm.verse[0]}-${tm.verse[1]} syllables. Chorus lines: about ${tm.chorus[0]}-${tm.chorus[1]}.</p>` +
+    `<p>Rhyme letters go by sound. A letter with * is a near rhyme: same vowel, different ending.</p>` +
+    `<p>Parts with no words count as typical lengths: drops 16 bars, intros, outros, builds and solos 8, breaks 4. Counts are close guesses, so trust your ears.</p>`;
+}
+
+/* ---------- rhymes ---------- */
+function wordButtons(list){ return '<div class="words">' + list.map(w => { const e = dict.get(w.replace(/'/g,'')); return `<button data-w="${esc(w)}">${esc(w)}<small>${e ? e.s : ''}</small></button>`; }).join('') + '</div>'; }
+// split a list of words into 1, 2, 3 and 4+ syllable piles
+function bySyllable(list, cap){
+  const piles = {1:[], 2:[], 3:[], 4:[]};
+  list.forEach(w => { const e = dict.get(w.replace(/'/g,'')); if(e) piles[Math.min(4, e.s)].push(w); });
+  const names = {1:'1 syllable', 2:'2 syllables', 3:'3 syllables', 4:'4 or more'};
+  return [1,2,3,4].filter(n => piles[n].length).map(n => `<h3 class="sylh">${names[n]} <span>${piles[n].length}</span></h3>${wordButtons(piles[n].slice(0, cap))}`).join('');
+}
+let rhymeAsk = 0;
+async function findRhymes(){
+  const ask = ++rhymeAsk;
+  const raw = $('rword').value.trim().toLowerCase();
+  const w = raw.replace(/[^a-z']/g,'').replace(/'/g,'');
+  if(!w){ $('rout').innerHTML = ''; return; }
+  $('rinfo').textContent = 'Looking it up...';
+  await ensureLetters([w[0]]);
+  if(ask !== rhymeAsk) return;
+  if(dictMode === 'none'){ $('rinfo').textContent = "Couldn't load the word list. The checker still works with its guesses."; $('rout').innerHTML = ''; return; }
+  const d = dict.get(w);
+  if(!d){
+    const end = (w.match(/[aeiouy]+[^aeiouy]*$/) || [w])[0];
+    const guess = [...dict.values()].filter(x => x.word.endsWith(end) && x.word !== w).slice(0,60).map(x => x.word);
+    $('rinfo').textContent = `"${raw}" isn't in the word list, so these just end with the same letters. Check them by ear, or add it under My words.`;
+    $('rout').innerHTML = guess.length ? `<div class="rgroup"><h2>Same spelling at the end</h2>${wordButtons(guess)}</div>` : '<p>No matches.</p>';
+    return;
+  }
+  await ensureVowel(d.perf[0]);
+  if(ask !== rhymeAsk) return;
+  const self = d.word;
+  const perfect = (perfMap.get(d.perf) || []).filter(x => x !== self);
+  const perfSet = new Set(perfect);
+  const multi = d.multi ? (multiMap.get(d.multi) || []).filter(x => x !== self && (dict.get(x.replace(/'/g,'')) || {}).s > 1) : [];
+  const triple = d.triple ? (tripleMap.get(d.triple) || []).filter(x => x !== self && (dict.get(x.replace(/'/g,'')) || {}).s > 2) : [];
+  const lastC = d.perf.slice(-1);
+  const score = x => { const e = dict.get(x.replace(/'/g,'')); return (e.s === d.s ? 0 : 2) + (e.perf.slice(-1) === lastC ? 0 : 1); };
+  const near = (nearMap.get(d.near) || []).filter(x => x !== self && !perfSet.has(x) && !weakEnd.includes(x) && x.length > 2 && dict.has(x.replace(/'/g,'')))
+    .map((x,i) => [x, score(x)*100000 + i]).sort((a,b) => a[1]-b[1]).map(p => p[0]);
+  $('rinfo').textContent = `"${self}" has ${d.s} syllable${d.s > 1 ? 's' : ''}. Most common words come first in each pile.`;
+  let html = `<div class="rgroup"><h2>Perfect rhymes <span>${perfect.length} found. Same vowel and ending sound.</span></h2>${perfect.length ? bySyllable(perfect, 60) : '<p class="small">None in the list. Try the near rhymes.</p>'}</div>`;
+  if(multi.length) html += `<div class="rgroup"><h2>Two-syllable rhymes <span>The last two vowel sounds match. Great for rap and big hooks.</span></h2>${bySyllable(multi, 40)}</div>`;
+  if(triple.length) html += `<div class="rgroup"><h2>Three-syllable rhymes <span>The last three vowel sounds match. The hardest-hitting kind.</span></h2>${bySyllable(triple, 40)}</div>`;
+  html += `<div class="rgroup"><h2>Near rhymes <span>Same vowel sound, different ending. Fresher and less predictable.</span></h2>${near.length ? bySyllable(near, 50) : '<p class="small">None found.</p>'}</div>`;
+  $('rout').innerHTML = html;
+}
+$('rword').addEventListener('input', findRhymes);
+$('rout').addEventListener('click', e => { const b = e.target.closest('button[data-w]'); if(b){ $('rword').value = b.dataset.w; findRhymes(); } });
+
+
+/* ---------- artist profiles ---------- */
+let artists = {};
+try{ artists = JSON.parse(localStorage.getItem('ssk-artists') || '{}') || {}; }catch(e){ artists = {}; }
+
+function saveArtistsLocal(){ try{ localStorage.setItem('ssk-artists', JSON.stringify(artists)); }catch(e){} }
+function profileText(){
+  const a = artists[cur.artist];
+  if(!cur.artist) return '(no artist set)';
+  if(!a) return '(no profile for ' + cur.artist + ' yet)';
+  const rows = [['Voice', a.voice], ['Writes about', a.themes], ['Keeps coming back to', a.images], ['Would never use', a.never], ['Signature move', a.signature], ['Rhyme and form habits', a.form]];
+  const f = rows.filter(r => r[1] && r[1].trim());
+  return f.length ? cur.artist + '\n' + f.map(r => r[0] + ': ' + r[1].trim()).join('\n') : '(empty profile for ' + cur.artist + ')';
+}
+function writingAs(){
+  const a = artists[cur.artist];
+  $('writingAs').innerHTML = cur.artist ? `Writing as <b>${esc(cur.artist)}</b>${a ? '' : ' (no profile yet, add one on My songs)'}` : 'No artist set. Add one on My songs so Claude knows who\'s singing.';
+}
+function drawProfile(){
+  const name = cur.artist;
+  $('profilePanel').hidden = !name;
+  if(!name) return;
+  $('pTitle').textContent = name + ': artist profile';
+  const a = artists[name] || {};
+  document.querySelectorAll('[data-p]').forEach(el => el.value = a[el.dataset.p] || '');
+  $('pMsg').textContent = '';
+}
+document.querySelectorAll('[data-p]').forEach(el => el.addEventListener('input', () => {
+  if(!cur.artist) return;
+  artists[cur.artist] = artists[cur.artist] || {};
+  artists[cur.artist][el.dataset.p] = el.value;
+  saveArtistsLocal(); $('pMsg').textContent = 'Not saved to your account yet';
+}));
+async function saveProfiles(){
+  saveArtistsLocal();
+  if(db && uid){
+    try{ await db.doc('data/users/' + uid + '/profiles').set({artists:JSON.parse(JSON.stringify(artists))}); $('pMsg').textContent = 'Profile saved to your account'; }
+    catch(e){ $('pMsg').textContent = "Couldn't reach your account. Saved in this browser."; }
+  } else $('pMsg').textContent = 'Saved in this browser';
+  writingAs();
+}
+$('pSave').addEventListener('click', saveProfiles);
+async function loadProfiles(){
+  if(!db || !uid) return;
+  try{
+    const d = await db.doc('data/users/' + uid + '/profiles').get();
+    if(d.exists && d.data().artists){
+      const theirs = d.data().artists;
+      for(const k in theirs) artists[k] = Object.assign({}, artists[k] || {}, theirs[k]);
+      saveArtistsLocal(); writingAs(); if(!$('v-library').hidden) drawProfile();
+    }
+  }catch(e){}
+}
+
+/* ---------- versions and Suno notes ---------- */
+function snapshot(label, auto){
+  if(!cur) return;
+  const last = cur.versions[cur.versions.length-1];
+  if(last && last.lyrics === cur.lyrics && last.style === cur.style && last.exclude === cur.exclude) return;
+  cur.versions.push({at:Date.now(), label, auto:!!auto, lyrics:cur.lyrics, style:cur.style, exclude:cur.exclude});
+  // keep it under the save size: drop the oldest automatic one first
+  while(cur.versions.length > 20){
+    const i = cur.versions.findIndex(v => v.auto);
+    cur.versions.splice(i >= 0 ? i : 0, 1);
+  }
+  changed();
+  if(!$('v-history').hidden) drawHistory();
+}
+function when(ms){ const d = new Date(ms); return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}); }
+function drawHistory(){
+  const vs = cur.versions.map((v,i) => ({v,i})).reverse();
+  $('vList').innerHTML = vs.length ? vs.map(({v,i}) => `<div class="vitem"><span>${esc(v.label || 'Version')}<small>${when(v.at)}${v.auto ? ' (saved by itself)' : ''}</small></span><span><button class="btn" data-vview="${i}">View</button> <button class="btn" data-vback="${i}">Restore</button> <button class="x" data-vdel="${i}" aria-label="Delete version">×</button></span></div>`).join('')
+    : '<p class="small" style="margin-top:12px">No versions yet. Save one before you try a big change.</p>';
+  $('tList').innerHTML = cur.takes.slice().reverse().map((k,ri) => {
+    const i = cur.takes.length - 1 - ri;
+    const how = {worked:'It worked', close:'Close', missed:'It missed'}[k.how] || '';
+    return `<div class="take ${esc(k.how)}"><small>${when(k.at)} · ${how} <button class="x" style="min-height:0;min-width:0;font-size:16px" data-tdel="${i}" aria-label="Delete note">×</button></small>${k.what ? '<b>Suno:</b> ' + esc(k.what) : ''}${k.next ? '\n<b>Next:</b> ' + esc(k.next) : ''}</div>`;
+  }).join('') || '<p class="small">No notes yet. After each Suno run, jot down what worked and what didn\'t.</p>';
+}
+$('vSave').addEventListener('click', () => { snapshot($('vLabel').value.trim() || 'Version ' + (cur.versions.length + 1)); $('vLabel').value = ''; drawHistory(); });
+$('vList').addEventListener('click', e => {
+  const t = e.target;
+  if(t.dataset.vview !== undefined){
+    const v = cur.versions[+t.dataset.vview];
+    $('vView').innerHTML = `<h3 style="margin:0 0 8px">${esc(v.label || 'Version')}</h3><div class="sgout">${diffHtml(cur.lyrics, v.lyrics)}</div>` +
+      (v.style !== cur.style ? `<p class="small" style="margin-top:12px"><b>Style then:</b> ${esc(v.style)}</p>` : '') +
+      (v.exclude !== cur.exclude ? `<p class="small"><b>Exclude then:</b> ${esc(v.exclude)}</p>` : '');
+  }
+  if(t.dataset.vback !== undefined){
+    const v = cur.versions[+t.dataset.vback];
+    snapshot('Before restoring "' + (v.label || 'a version') + '"', true);
+    cur.lyrics = v.lyrics; cur.style = v.style; cur.exclude = v.exclude;
+    $('lyr').value = cur.lyrics; $('styleBox').value = cur.style; $('exBox').value = cur.exclude;
+    changed(); refreshAll(); drawHistory();
+    $('vView').innerHTML = '<p class="small">Restored. Your lyrics before the restore were saved as a version too.</p>';
+  }
+  if(t.dataset.vdel !== undefined){ cur.versions.splice(+t.dataset.vdel, 1); changed(); drawHistory(); }
+});
+$('tAdd').addEventListener('click', () => {
+  const what = $('tWhat').value.trim(), next = $('tNext').value.trim();
+  if(!what && !next) return;
+  cur.takes.push({at:Date.now(), how:$('tHow').value, what, next});
+  if(cur.takes.length > 60) cur.takes.shift();
+  $('tWhat').value = ''; $('tNext').value = '';
+  changed(); drawHistory();
+});
+$('tList').addEventListener('click', e => { const d = e.target.dataset.tdel; if(d !== undefined){ cur.takes.splice(+d, 1); changed(); drawHistory(); } });
+
+/* ---------- energy map ---------- */
+const energyWord = {1:'stripped back', 2:'sparse', 3:'building', 4:'full band', 5:'huge and stacked'};
+function energyGuess(name){
+  const n = name.toLowerCase();
+  if(/final/.test(n) && /chorus|hook/.test(n)) return 5;
+  if(/drop/.test(n)) return 5;
+  if(/breakdown|outro|end/.test(n)) return 1;
+  if(/pre/.test(n) || /build/.test(n)) return 3;
+  if(/chorus|hook|post|instrumental|solo/.test(n)) return 4;
+  return 2;
+}
+function energyKeys(){
+  const {secs:ss} = parseSong(cur.lyrics);
+  const seen = {};
+  return ss.filter(s => s.head >= 0 && !/^end$/i.test(s.name)).map(s => { seen[s.name] = (seen[s.name] || 0) + 1; return {name:s.name, key:s.name + '#' + seen[s.name]}; });
+}
+function drawEnergy(){
+  const ks = energyKeys();
+  if(!ks.length){ $('ebars').innerHTML = ''; $('erows').innerHTML = '<p class="small">Add [section] lines to your lyrics to map the energy.</p>'; $('ewarn').innerHTML = ''; return; }
+  const lvl = k => cur.energy[k.key] || energyGuess(k.name);
+  $('ebars').innerHTML = ks.map(k => `<div title="${esc(k.name)}"><i style="height:${lvl(k)*18}px;opacity:${0.35 + lvl(k)*0.13}"></i><span>${esc(k.name)}</span></div>`).join('');
+  $('erows').innerHTML = ks.map((k,i) => `<div class="erow"><span>${esc(k.name)}</span><input type="range" min="1" max="5" step="1" value="${lvl(k)}" data-e="${i}" aria-label="Energy for ${esc(k.name)}"><small>${lvl(k)}: ${energyWord[lvl(k)]}</small></div>`).join('');
+  // warnings
+  const L = ks.map(lvl), w = [];
+  if(new Set(L).size === 1) w.push('Every section sits at the same level. Same energy all the way through sounds flat. Give it somewhere quiet and somewhere huge.');
+  ks.forEach((k,i) => {
+    if(/chorus|hook/i.test(k.name) && !/pre|post/i.test(k.name)){
+      const prevVerse = ks.slice(0,i).reverse().findIndex(x => /verse/i.test(x.name));
+      if(prevVerse >= 0 && L[i] <= L[i - 1 - prevVerse]) w.push(`[${k.name}] isn't bigger than the verse before it. The chorus should lift.`);
+    }
+    if(/bridge/i.test(k.name)){
+      const before = L.slice(0,i).filter((x,j) => /chorus|hook/i.test(ks[j].name));
+      if(before.length && L[i] >= Math.max(...before)) w.push(`[${k.name}] is as big as the chorus. A bridge usually drops down so the last chorus hits harder.`);
+    }
+  });
+  const fc = ks.map((k,i) => /final/i.test(k.name) ? i : -1).filter(i => i >= 0);
+  if(fc.length && L[fc[0]] < Math.max(...L)) w.push(`[${ks[fc[0]].name}] isn't the biggest part. The last chorus is usually the peak.`);
+  const firstC = ks.findIndex(k => /chorus|hook|drop/i.test(k.name));
+  if(firstC >= 0 && !L.slice(firstC + 1).some(x => x <= 2) && ks.length - firstC > 3) w.push('Nothing gets quiet after the first chorus. A low point (a stripped bridge or breakdown) makes the ending land.');
+  $('ewarn').innerHTML = [...new Set(w)].map(x => `<div class="flag">${esc(x)}</div>`).join('') || (ks.length > 2 ? '<div class="flag good">Good contrast. The song has quiet spots and a peak.</div>' : '');
+}
+$('erows').addEventListener('input', e => {
+  const i = e.target.dataset.e; if(i === undefined) return;
+  const k = energyKeys()[+i];
+  cur.energy[k.key] = +e.target.value; changed(); drawEnergy();
+});
+$('eApply').addEventListener('click', () => {
+  const ks = energyKeys();
+  // tag cards don't include End, energy keys don't either, so match by order of headers
+  let j = 0;
+  tagState.forEach((t,i) => {
+    if(/^end$/i.test(t.name)) return;
+    const k = ks[j++]; if(!k) return;
+    t.en = energyWord[cur.energy[k.key] || energyGuess(k.name)];
+    const sel = document.querySelector(`select[data-t="${i}"][data-k="en"]`);
+    if(sel) sel.value = t.en;
+    tagPreview(i);
+  });
+  $('tagMsg').textContent = 'Energy picks filled in. Click "Add these tags to my lyrics" to use them.';
+});
+
+
+/* ---------- my words ---------- */
+let myWords = {};
+try{ myWords = JSON.parse(localStorage.getItem('ssk-words') || '{}') || {}; }catch(e){ myWords = {}; }
+function soundOf(like){
+  const parts = like.toLowerCase().split(/\s+/).map(w => w.replace(/[^a-z']/g,'').replace(/'/g,'')).filter(Boolean);
+  if(!parts.length || parts.some(w => !dict.has(w))) return null;
+  const last = dict.get(parts[parts.length-1]);
+  return {s:parts.reduce((n,w) => n + dict.get(w).s, 0), perf:last.perf, near:last.near, multi:last.multi, triple:last.triple};
+}
+function applyMyWords(){
+  if(typeof myWords === 'undefined' || !dict.size) return;
+  for(const w in myWords){
+    const k = w.replace(/'/g,'');
+    if(dict.has(k)) continue; // a real dictionary word wins, and don't add twice
+    const snd = soundOf(myWords[w]);
+    if(!snd) continue;
+    dict.set(k, {word:w, s:snd.s, i:999999, perf:snd.perf, near:snd.near, multi:snd.multi, triple:snd.triple, mine:true});
+    addTo(perfMap, snd.perf, w); addTo(nearMap, snd.near, w); addTo(multiMap, snd.multi, w); addTo(tripleMap, snd.triple, w);
+  }
+}
+function drawMyWords(){
+  const ws = Object.keys(myWords).sort();
+  $('mwList').innerHTML = ws.map(w => `<button data-mwdel="${esc(w)}" title="Remove">${esc(w)}<small>sounds like ${esc(myWords[w])} ×</small></button>`).join('') || '<span class="small">No words added yet.</span>';
+}
+async function saveMyWords(){
+  try{ localStorage.setItem('ssk-words', JSON.stringify(myWords)); }catch(e){}
+  if(db && uid){ try{ await db.doc('data/users/' + uid + '/words').set({words:{...myWords}}); }catch(e){} }
+}
+async function loadMyWords(){
+  if(!db || !uid) return;
+  try{
+    const d = await db.doc('data/users/' + uid + '/words').get();
+    if(d.exists && d.data().words){ Object.assign(myWords, d.data().words); try{ localStorage.setItem('ssk-words', JSON.stringify(myWords)); }catch(e){} applyMyWords(); drawMyWords(); }
+  }catch(e){}
+}
+$('mwAdd').addEventListener('click', async () => {
+  const w = $('mwWord').value.trim().toLowerCase().replace(/[^a-z']/g,'');
+  const like = $('mwLike').value.trim();
+  if(!w || !like){ $('mwMsg').textContent = 'Type the new word and a word it sounds like.'; return; }
+  $('mwMsg').textContent = 'Checking...';
+  await ensureLetters(lettersIn(w + ' ' + like));
+  if(dictMode === 'none'){ $('mwMsg').textContent = "The word list didn't load, so new words can't be added right now."; return; }
+  if(dict.has(w.replace(/'/g,'')) && !dict.get(w.replace(/'/g,'')).mine){ $('mwMsg').textContent = `"${w}" is already in the dictionary.`; return; }
+  if(!soundOf(like)){ $('mwMsg').textContent = `"${like}" isn't in the dictionary either. Try a more common word that sounds the same.`; return; }
+  myWords[w] = like.toLowerCase();
+  applyMyWords(); saveMyWords(); drawMyWords();
+  $('mwMsg').textContent = `Added "${w}". It rhymes like "${like}".`;
+  $('mwWord').value = ''; $('mwLike').value = '';
+  $('rword').value = w; findRhymes(); check();
+});
+$('mwLike').addEventListener('keydown', e => { if(e.key === 'Enter') $('mwAdd').click(); });
+$('mwList').addEventListener('click', e => {
+  const b = e.target.closest('[data-mwdel]'); if(!b) return;
+  const w = b.dataset.mwdel; delete myWords[w];
+  const k = w.replace(/'/g,'');
+  if(dict.has(k) && dict.get(k).mine){
+    const d = dict.get(k); dict.delete(k);
+    [[perfMap,d.perf],[nearMap,d.near],[multiMap,d.multi],[tripleMap,d.triple]].forEach(([m,key]) => { const l = m.get(key); if(l){ const i = l.indexOf(w); if(i >= 0) l.splice(i,1); } });
+  }
+  saveMyWords(); drawMyWords(); findRhymes(); check();
+});
+drawMyWords();
+
+/* ---------- copy all ---------- */
+$('copyAll').addEventListener('click', e => {
+  const s = cur.set;
+  const txt = `STYLE (${cur.style.length} characters)\n${cur.style}\n\nEXCLUDE\n${cur.exclude}\n\nSETTINGS\nModel: ${s.model}\nVariety: ${s.variety}\nStyle Influence: ${s.inf}\nWeirdness: ${s.weird}\nMax Mode: ${s.max}\nDuration: ${s.dur}\nVocal Gender: ${s.gender}\nInstrumental: ${s.inst ? 'On' : 'Off'}\n\nLYRICS\n${cur.lyrics}`;
+  copyText(txt, e.target);
+});
+window.addEventListener('beforeunload', () => { if(dirty) saveLocal(); });
+
+// start up
+let openId = null; try{ openId = localStorage.getItem('ssk-open'); }catch(e){}
+openSong(songs[openId] ? openId : sortedSongs()[0].id);
+show((location.hash || '#write').slice(1));
+connectAccount();
+}
+</script>
+</body>
+</html>
